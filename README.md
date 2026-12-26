@@ -26,21 +26,26 @@ To get the Android app, scan the QR code shown on your PC. Both the PC program a
 
 ## How it works
 
+Turning on a PC from outside your home usually means opening a port on your router. That takes extra work, and it can be a security risk.
+
+**PC Power works without opening a port.** A spare phone stays at home, already connected to your home network. When you tap **Turn on**, the spare phone receives your request and sends the turn-on signal to your PC from inside your home. That is why you need a spare phone.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/flow-dark.png">
-  <img src="images/flow-light.png" alt="Your phone sends the request through Tailscale to the spare phone at home, which reaches your PC over the home network">
+  <img src="images/flow-light.png" alt="Your phone sends a request through Tailscale to the spare phone at home. The spare phone sends the turn-on signal to your PC inside your home network. No router ports are open.">
 </picture>
 
-A PC that is turned off cannot receive requests from the internet. The spare phone at home stays on, receives your request and sends it to the PC. You can choose how the PC turns off: sleep, hibernate or shut down.
+- **Your router stays as it is.** There are no ports to open.
+- **Your PC is not directly open to the internet.** Requests from outside go to the spare phone first.
+- **Only your phones can control it.** The spare phone accepts requests only from phones that you allowed on your PC.
+
+You can also turn the PC off the same way, and choose how: sleep, hibernate or shut down.
 
 ## What you need
 
-- **A Windows PC** connected to your router with a network cable. Most PCs cannot be turned on over Wi-Fi.
-- **Your everyday phone**, Android 10 or later.
-- **A spare phone**, Android 10 or later, kept at home on its charger. Without one, PC Power works only on your home Wi-Fi.
-- **A Tailscale account** for use away from home. You log in once, on the spare phone. Tailscale is built into the app.
+### Just one spare Android phone.
 
-Some PCs also need one BIOS setting changed before a phone can turn them on. PC Power shows you which setting to change.
+Android 10 or later on both phones. Your Windows PC connected to your router with a network cable.
 
 ## Get started
 
@@ -48,6 +53,21 @@ Some PCs also need one BIOS setting changed before a phone can turn them on. PC 
 2. Scan the QR code with your spare phone, then log in to Tailscale on it.
 3. Scan the next QR code with your everyday phone.
 4. Test turning on your PC from your phone. Then you are ready.
+
+<details>
+<summary>If your PC does not turn on</summary>
+
+- Some PCs need one BIOS setting changed first. PC Power shows you which setting to change.
+- Most PCs cannot be turned on over Wi-Fi. Use a network cable.
+
+</details>
+
+<details>
+<summary>No spare phone yet?</summary>
+
+You can still use PC Power on your home Wi-Fi. Add a spare phone later to use it away from home.
+
+</details>
 
 ## What's new in v0.1.5
 
