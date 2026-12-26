@@ -22,8 +22,8 @@
 
 ## 내려받기
 
-- **[윈도우 설치 버전 받기](https://github.com/Bongbono/pc-power/releases/download/v0.1.6/PcPower-Setup-v0.1.6.zip)** (추천)<br>시작 메뉴에 추가됩니다. 관리자 계정이 없어도 설치할 수 있습니다.
-- [포터블 버전 받기](https://github.com/Bongbono/pc-power/releases/download/v0.1.6/PcPower-Portable-v0.1.6.zip)<br>압축을 풀고 `PcPower.exe`를 여세요. `portable.txt`는 같은 폴더에 그대로 두세요.
+- **[윈도우 설치 버전 받기](https://github.com/Bongbono/pc-power/releases/download/v0.1.7/PcPower-Setup-v0.1.7.exe)** (추천)<br>시작 메뉴에 추가됩니다. 관리자 계정이 없어도 설치할 수 있습니다.
+- [포터블 버전 받기](https://github.com/Bongbono/pc-power/releases/download/v0.1.7/PcPower-Portable-v0.1.7.zip)<br>압축을 풀고 `PcPower.exe`를 여세요. `portable.txt`는 같은 폴더에 그대로 두세요.
 
 안드로이드 앱은 PC 화면에 나오는 QR 코드를 찍어 받습니다. PC 프로그램과 앱은 알아서 업데이트됩니다.
 
@@ -55,7 +55,7 @@
 
 ## 시작하기
 
-1. 받은 파일의 압축을 풀고 PC에서 여세요. **시작**을 누르고, 윈도우가 허용할지 물으면 '예'를 누르세요.
+1. 받은 파일을 PC에서 여세요. **시작**을 누르고, 윈도우가 허용할지 물으면 '예'를 누르세요.
 2. 안 쓰는 폰으로 QR 코드를 찍고, 그 폰에서 Tailscale에 로그인하세요.
 3. 평소 쓰는 폰으로 다음 QR 코드를 찍으세요.
 4. 폰으로 PC를 켜 보세요. 켜지면 준비 끝!

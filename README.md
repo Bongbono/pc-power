@@ -22,8 +22,8 @@
 
 ## Download
 
-- **[Download Setup for Windows](https://github.com/Bongbono/pc-power/releases/download/v0.1.6/PcPower-Setup-v0.1.6.zip)** (recommended)<br>Adds PC Power to the Start menu. No administrator account needed to install.
-- [Download Portable](https://github.com/Bongbono/pc-power/releases/download/v0.1.6/PcPower-Portable-v0.1.6.zip)<br>Unzip it and open `PcPower.exe`. Keep `portable.txt` next to it.
+- **[Download Setup for Windows](https://github.com/Bongbono/pc-power/releases/download/v0.1.7/PcPower-Setup-v0.1.7.exe)** (recommended)<br>Adds PC Power to the Start menu. No administrator account needed to install.
+- [Download Portable](https://github.com/Bongbono/pc-power/releases/download/v0.1.7/PcPower-Portable-v0.1.7.zip)<br>Unzip it and open `PcPower.exe`. Keep `portable.txt` next to it.
 
 To get the Android app, scan the QR code shown on your PC. Both the PC program and the app update themselves.
 
@@ -55,7 +55,7 @@ Android 10 or later.
 
 ## Get started
 
-1. Unzip the download and open it on your PC. Press **Start**, and choose Yes if Windows asks for permission.
+1. Open the downloaded file on your PC. Press **Start**, and choose Yes if Windows asks for permission.
 2. Scan the QR code with your spare phone, then log in to Tailscale on it.
 3. Scan the next QR code with your everyday phone.
 4. Test turning on your PC from your phone. Then you are ready.
