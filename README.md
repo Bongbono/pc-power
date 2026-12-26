@@ -22,8 +22,8 @@
 
 ## Download
 
-- **[Download Setup for Windows](https://github.com/Bongbono/pc-power/releases/download/v0.1.5/PcPower-Setup-v0.1.5.zip)** (recommended)<br>Adds PC Power to the Start menu. No administrator account needed to install.
-- [Download Portable](https://github.com/Bongbono/pc-power/releases/download/v0.1.5/PcPower-Portable-v0.1.5.zip)<br>Unzip it and open `PcPower.exe`. Keep `portable.txt` next to it.
+- **[Download Setup for Windows](https://github.com/Bongbono/pc-power/releases/download/v0.1.6/PcPower-Setup-v0.1.6.zip)** (recommended)<br>Adds PC Power to the Start menu. No administrator account needed to install.
+- [Download Portable](https://github.com/Bongbono/pc-power/releases/download/v0.1.6/PcPower-Portable-v0.1.6.zip)<br>Unzip it and open `PcPower.exe`. Keep `portable.txt` next to it.
 
 To get the Android app, scan the QR code shown on your PC. Both the PC program and the app update themselves.
 

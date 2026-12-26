@@ -22,8 +22,8 @@
 
 ## 내려받기
 
-- **[윈도우 설치 버전 받기](https://github.com/Bongbono/pc-power/releases/download/v0.1.5/PcPower-Setup-v0.1.5.zip)** (추천)<br>시작 메뉴에 추가됩니다. 관리자 계정이 없어도 설치할 수 있습니다.
-- [포터블 버전 받기](https://github.com/Bongbono/pc-power/releases/download/v0.1.5/PcPower-Portable-v0.1.5.zip)<br>압축을 풀고 `PcPower.exe`를 여세요. `portable.txt`는 같은 폴더에 그대로 두세요.
+- **[윈도우 설치 버전 받기](https://github.com/Bongbono/pc-power/releases/download/v0.1.6/PcPower-Setup-v0.1.6.zip)** (추천)<br>시작 메뉴에 추가됩니다. 관리자 계정이 없어도 설치할 수 있습니다.
+- [포터블 버전 받기](https://github.com/Bongbono/pc-power/releases/download/v0.1.6/PcPower-Portable-v0.1.6.zip)<br>압축을 풀고 `PcPower.exe`를 여세요. `portable.txt`는 같은 폴더에 그대로 두세요.
 
 안드로이드 앱은 PC 화면에 나오는 QR 코드를 찍어 받습니다. PC 프로그램과 앱은 알아서 업데이트됩니다.
 
