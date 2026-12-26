@@ -28,7 +28,7 @@
 To get the Android app, scan the QR code shown on your PC. Both the PC program and the app update themselves.
 
 > [!NOTE]
-> PC Power is an early version (v0.1.6) and is still being tested on real PCs and phones. The program is not code-signed yet, so Windows may show a warning when you open it.
+> PC Power is an early version (v0.1.7) and is still being tested on real PCs and phones. The program is not code-signed yet, so Windows may show a warning when you open it.
 
 ## How it works
 
@@ -76,16 +76,22 @@ You can still use PC Power on your home Wi-Fi. Add a spare phone later to use it
 
 </details>
 
-## What's new in v0.1.6
+## What's new in v0.1.7
 
-- The top of the window now shows clearly that everything is working. If something is wrong, it tells you how to fix it.
-- You can remove the program from Settings.
-- "Test that it works" in Settings turns the PC off and lets you turn it on from your phone.
-- If the QR code does not open, there is a fix right below it.
-- Simpler words in the PC program and the phone app.
+- After you install the phone app, just tap **Open**. It connects by itself, and you do not need to go back to the web page.
+- When a new version is ready, "Check now" in Settings changes to "Update".
+- If the QR code does not open, the program checks whether Windows is blocking your phone.
+- New font: [Pretendard](https://github.com/orioncactus/pretendard) (SIL Open Font License).
+- Tidier buttons, and every download now has the version in its name.
 
 <details>
 <summary>Earlier versions</summary>
+
+**v0.1.6**
+- The top of the window shows clearly that everything is working.
+- You can remove the program and run "Test that it works" from Settings.
+- Simpler words in the PC program and the phone app.
+
 
 **v0.1.5**
 - A step-by-step guide on first start.
