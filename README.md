@@ -45,7 +45,7 @@ You can also turn the PC off the same way, and choose how: sleep, hibernate or s
 
 ### Just one spare Android phone.
 
-Android 10 or later on both phones. Your Windows PC connected to your router with a network cable.
+Android 10 or later.
 
 ## Get started
 
@@ -57,8 +57,8 @@ Android 10 or later on both phones. Your Windows PC connected to your router wit
 <details>
 <summary>If your PC does not turn on</summary>
 
+- Connect the PC to your router with a network cable. Most PCs cannot be turned on over Wi-Fi.
 - Some PCs need one BIOS setting changed first. PC Power shows you which setting to change.
-- Most PCs cannot be turned on over Wi-Fi. Use a network cable.
 
 </details>
 
