@@ -7,6 +7,15 @@ Turn your PC on and off from your phone, even when you are away from home. PC Po
 
 # What's new
 
+## v0.1.3 (2026-12-26)
+
+### Changed
+- The PC window no longer has turn off and restart buttons. It only sets how the phone turns the PC off.
+- Updates are automatic and no longer need a key. See the status in Settings.
+
+### Fixed
+- The scroll bar is no longer white in the dark look.
+
 ## v0.1.2 (2026-12-26)
 
 ### New
