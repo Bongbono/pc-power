@@ -2,11 +2,28 @@
 
 Turn your PC on and off from your phone, even when you are away from home. PC Power updates itself from this repository.
 
-- `PcPower.exe`: the latest Windows program, with the Android app inside
+## Download
+
+Get the latest version from [Releases](https://github.com/Bongbono/pc-power/releases).
+
+- **Setup (recommended)**: `PcPower-Setup`. Installs without administrator rights, appears in the Start menu, and can be removed in Windows Settings.
+- **Portable**: `PcPower-Portable`. Unzip it anywhere and open `PcPower.exe`. Keep `portable.txt` next to it.
+
+Both versions update themselves and share the same settings, so you can switch at any time. Get the phone app by scanning the QR code in the program.
+
+## Files for automatic updates
+
+- `PcPower.exe`: the latest Windows program, with the Android app inside. Opening it on its own installs PC Power.
 - `PcPower.apk`: the latest Android app
 - `update.txt`: the version and its signature. If it is changed, the update is rejected.
 
 # What's new
+
+## v0.1.5 (2026-12-26)
+
+### New
+- A step-by-step guide on first start, from hello to all set. It also checks your internet, network cable and network card.
+- Two versions to choose from: Setup (recommended) and Portable.
 
 ## v0.1.4 (2026-12-26)
 
