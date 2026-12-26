@@ -1,3 +1,5 @@
+**English** | [한국어](README.ko.md)
+
 # PC Power
 
 **Turn your PC on and off from your phone, at home or away. Simple, with no network setup.**
