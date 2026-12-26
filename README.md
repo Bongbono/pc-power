@@ -10,7 +10,7 @@
 ## Why PC Power
 
 1. **Easy to set up.** You do not need to type IP addresses, open ports or change router settings. Install it, scan a QR code, and follow the steps on screen.
-2. **Works with AI, too (coming in v0.2.0).** You will be able to ask an AI assistant, starting with Claude, to turn your PC on or off. It connects through MCP.<br>For example, when there is work to do, the AI will be able to turn on your PC, do the work, and turn the PC off by itself when it is finished. PC Power handles turning the PC on and off. For the work itself, the AI uses other tools that you connect to it.
+2. **Works with AI, too (coming in v0.2.0).** You will be able to ask an AI assistant, starting with Claude, to turn your PC on or off. It connects through MCP.<br>For example, when there is work to do, the AI will be able to turn on your PC, do the work, and turn the PC off by itself when it is finished. PC Power handles turning the PC on and off.
 
 **You need a spare Android phone.** Keep it at home on its charger. It turns on your PC when you are away.
 
