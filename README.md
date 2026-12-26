@@ -11,7 +11,7 @@
 
 ## Why PC Power
 
-1. **Simple to set up, and safer than opening a port.** You do not need to type IP addresses or change router settings. Install it, scan a QR code, and follow the steps on screen.<br>Because no router port is opened, your PC is not directly open to the internet. Only phones that you allowed can turn it on or off.
+1. **Simple to set up, and safer than opening a port.** You do not need to type IP addresses or change router settings. Install it, scan a QR code, and follow the steps on screen.<br>Because no router port is opened, your PC is not directly open to the internet. Only phones that you allowed can turn it on or off.<br>And if someone still managed to control PC Power? They could turn your PC on and off, and change its nickname. PC Power has no feature for viewing your screen or files. That would be a very bored hacker.
 2. **Works with AI, too (coming in v0.2.0).** You will be able to ask an AI assistant, starting with Claude, to turn your PC on or off. It connects through MCP.<br>For example, when there is work to do, the AI will be able to turn on your PC, do the work, and turn the PC off by itself when it is finished. PC Power handles turning the PC on and off.
 3. **No more bending down. No more getting up.**
    - **Turning it on:** Is your PC under the desk, or on the other side of the room? Turn it on from your chair. The only problem: "The power button is too far away" is no longer a good excuse for not working.
