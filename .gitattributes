@@ -1,2 +1,3 @@
 *.exe binary
+*.apk binary
 update.txt -text

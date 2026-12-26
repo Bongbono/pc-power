@@ -3,9 +3,19 @@
 Turn your PC on and off from your phone, even when you are away from home. PC Power updates itself from this repository.
 
 - `PcPower.exe`: the latest Windows program, with the Android app inside
+- `PcPower.apk`: the latest Android app
 - `update.txt`: the version and its signature. If it is changed, the update is rejected.
 
 # What's new
+
+## v0.1.4 (2026-12-26)
+
+### New
+- The phone app now updates by itself, without the PC. It downloads on Wi-Fi, or you can check now in Settings.
+
+### Changed
+- Checking for updates is more reliable.
+- The PC and phones keep working together when their versions differ a little.
 
 ## v0.1.3 (2026-12-26)
 
