@@ -58,7 +58,8 @@ Android 10 or later.
 <summary>If your PC does not turn on</summary>
 
 - Connect the PC to your router with a network cable. Most PCs cannot be turned on over Wi-Fi.
-- Some PCs need one BIOS setting changed first. PC Power shows you which setting to change.
+- Check the BIOS setting called Wake-on-LAN. It may be turned off. PC Power shows you which setting to change.
+- Check that your PC supports Wake-on-LAN. Most desktop motherboards with a network port do. Some laptops, mini PCs and USB network adapters do not. Look for "Wake-on-LAN" or "WOL" in the product specifications or manual.
 
 </details>
 
