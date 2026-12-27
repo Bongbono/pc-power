@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>PcPower</AssemblyName>
+    <RootNamespace>PcPower</RootNamespace>
+    <Version Condition="'$(Version)' == ''">1.0.0</Version>
+    <Product>WakeRidge</Product>
+    <AssemblyTitle>WakeRidge</AssemblyTitle>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <DebugType>none</DebugType>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="QRCoder" Version="1.6.0" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <EmbeddedResource Include="app.ico" LogicalName="app.ico" />
+    <EmbeddedResource Include="../i18n/*.tsv" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../i18n/changes.*.txt" WithCulture="false" LogicalName="%(Filename)%(Extension)" />
+    <!-- 업데이트를 받을 저장소(소유자/저장소)와, 업데이트의 서명을 확인할 공개 인증서 -->
+    <EmbeddedResource Include="../shared/update-address.txt" LogicalName="update-address.txt" />
+    <EmbeddedResource Include="../shared/privacy.*.md" WithCulture="false" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../shared/licenses.txt" LogicalName="licenses.txt" />
+    <EmbeddedResource Include="font/Pretendard-Medium.ttf" LogicalName="medium.ttf" />
+    <EmbeddedResource Include="update.cer" LogicalName="update.cer" />
+    <!-- 휴대폰이 인터넷 없이 PC에서 바로 내려받는 앱 -->
+    <EmbeddedResource Include="../android/app/build/outputs/apk/release/app-release.apk" LogicalName="app.apk" />
+  </ItemGroup>
+  <!-- 실행 파일 하나로 배포하려고 QRCoder.dll도 안에 넣는다. Program.cs가 꺼내 쓴다. -->
+  <Target Name="EmbedLibraries" AfterTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <EmbeddedResource Include="@(ReferenceCopyLocalPaths)" Condition="'%(Filename)%(Extension)' == 'QRCoder.dll'" LogicalName="QRCoder.dll" />
+    </ItemGroup>
+  </Target>
+</Project>

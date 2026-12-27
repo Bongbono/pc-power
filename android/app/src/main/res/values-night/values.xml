@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="back">#18181B</color>
+    <color name="card">#232327</color>
+    <color name="chosen">#3A2C27</color>
+    <color name="line">#34343A</color>
+    <color name="ink">#F2F2F4</color>
+    <color name="sub">#A3A3AB</color>
+    <color name="accent">#FFB48A</color>
+    <color name="on_accent">#2B1A12</color>
+    <color name="power_off">#D2554B</color>
+    <bool name="light_bars">false</bool>
+    <style name="App" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowBackground">@color/back</item>
+        <item name="android:statusBarColor">@color/back</item>
+        <item name="android:navigationBarColor">@color/back</item>
+    </style>
+</resources>

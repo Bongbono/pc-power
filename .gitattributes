@@ -1,3 +1,5 @@
 *.exe binary
 *.apk binary
 update.txt -text
+*.sh text eol=lf
+*.ttf binary

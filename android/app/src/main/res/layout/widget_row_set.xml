@@ -1,0 +1,30 @@
+<!-- widgets.py가 만든 파일 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:id="@android:id/background" android:background="@drawable/w_night" android:clipToOutline="true">
+<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layoutAnimation="@anim/w_sky_set_go">
+<ImageView android:src="@drawable/w_move_night" android:scaleType="fitXY" android:importantForAccessibility="no" android:layout_width="match_parent" android:layout_height="match_parent" />
+</FrameLayout>
+<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layoutAnimation="@anim/w_sun_down_go">
+<ImageView android:src="@drawable/w_sun" android:scaleType="fitCenter" android:importantForAccessibility="no" android:layout_width="42dp" android:layout_height="42dp" android:layout_gravity="center_vertical" android:layout_marginStart="13dp" />
+</FrameLayout>
+<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layoutAnimation="@anim/w_moon_up_go">
+<ImageView android:src="@drawable/w_moon" android:scaleType="fitCenter" android:importantForAccessibility="no" android:layout_width="42dp" android:layout_height="42dp" android:layout_gravity="center_vertical" android:layout_marginStart="13dp" />
+</FrameLayout>
+<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layoutAnimation="@anim/w_ridge_out_late_go">
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingTop="17dp">
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+<ImageView android:src="@drawable/w_ridge_row" android:scaleType="matrix" android:importantForAccessibility="no" android:layout_width="match_parent" android:layout_height="59dp" />
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+<ImageView android:src="@drawable/w_ground" android:scaleType="fitXY" android:importantForAccessibility="no" android:layout_width="match_parent" android:layout_height="60dp" android:layout_gravity="top" />
+</FrameLayout>
+</LinearLayout>
+</FrameLayout>
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="68dp" android:paddingEnd="14dp">
+<LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
+<TextView android:id="@+id/name" android:text="@string/widget_pc" android:layout_width="match_parent" android:layout_height="23dp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="17sp" android:autoSizeStepGranularity="0.5sp" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:textColor="#FFFFFF" android:textStyle="bold" android:gravity="center_vertical" />
+<TextView android:id="@+id/state" android:text="@string/widget_state" android:layout_width="match_parent" android:layout_height="19dp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="7sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="0.5sp" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:textColor="#EBFFFFFF" android:gravity="center_vertical" />
+</LinearLayout>
+<FrameLayout android:id="@+id/pill" android:layout_width="60dp" android:layout_height="34dp" android:layout_marginStart="8dp" android:paddingStart="6dp" android:paddingEnd="6dp" android:background="@drawable/w_pill">
+<TextView android:id="@+id/pill_text" android:text="@string/widget_turn_off" android:layout_width="match_parent" android:layout_height="34dp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="14sp" android:autoSizeStepGranularity="0.5sp" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:textColor="#2D2566" android:textStyle="bold" android:gravity="center" />
+</FrameLayout>
+</LinearLayout>
+</FrameLayout>

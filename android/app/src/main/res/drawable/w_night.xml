@@ -1,0 +1,5 @@
+<!-- widgets.py가 만든 파일 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient android:angle="270" android:startColor="#0D0F33" android:centerColor="#24224F" android:centerY=".5" android:endColor="#3A3478" />
+    <corners android:radius="24dp" />
+</shape>

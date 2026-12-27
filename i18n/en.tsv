@@ -1,0 +1,633 @@
+절전	Sleep
+최대 절전	Hibernate
+다시 시작	Restart
+끄기	Shut down
+밝게	Light
+어둡게	Dark
+기기 설정 따르기	Use device setting
+설치하지 못했어요.	Could not install.
+집에 두는 폰을 연결해 주세요.	Connect a home phone.
+집에 두는 폰의 소식을 기다리고 있어요.	Waiting to hear from the home phone.
+집에 두는 폰이 응답하지 않아요. 폰의 전원과 와이파이를 확인해 주세요.	The home phone is not responding. Check its power and Wi-Fi.
+PC에서 휴대폰 연결 화면을 다시 열어 주세요.	Open the phone connection screen on the PC again.
+집에 두는 폰	Home phone
+들고 다니는 폰	Everyday phone
+앱 받기	Get the app
+우리 집	Home
+마지막에 F10을 눌러 저장해요.	Press F10 to save when you finish.
+PC를 켜자마자 Del 키를 여러 번 누르고, F7로 Advanced Mode에 들어가요.\nAdvanced > APM Configuration에서 Power On By PCI-E를 Enabled로, ErP Ready를 Disabled로 바꿔요.	Press Del repeatedly right after turning on the PC, then press F7 for Advanced Mode.\nIn Advanced > APM Configuration, set Power On By PCI-E to Enabled and ErP Ready to Disabled.
+PC를 켜자마자 Del 키를 여러 번 눌러요.\nSettings > Advanced > Wake Up Event Setup에서 Resume By PCI-E Device를 Enabled로 바꿔요.\nSettings > Advanced > Power Management Setup에서 ErP Ready를 Disabled로 바꿔요.	Press Del repeatedly right after turning on the PC.\nIn Settings > Advanced > Wake Up Event Setup, set Resume By PCI-E Device to Enabled.\nIn Settings > Advanced > Power Management Setup, set ErP Ready to Disabled.
+PC를 켜자마자 Del 키를 여러 번 눌러요.\n전원 관리(Power Management 또는 Platform Power) 메뉴에서 ErP를 Disabled로 바꾸고, Wake on LAN이나 PME Event Wake Up이 보이면 Enabled로 바꿔요.	Press Del repeatedly right after turning on the PC.\nIn the Power Management or Platform Power menu, set ErP to Disabled. If you see Wake on LAN or PME Event Wake Up, set it to Enabled.
+PC를 켜자마자 F2나 Del 키를 여러 번 눌러요.\nAdvanced > ACPI Configuration에서 PCIE Devices Power On을 Enabled로 바꿔요.	Press F2 or Del repeatedly right after turning on the PC.\nIn Advanced > ACPI Configuration, set PCIE Devices Power On to Enabled.
+PC를 켜자마자 F2 키를 여러 번 눌러요.\nPower Management(또는 System Management) 메뉴에서 Wake on LAN을 LAN Only로, Deep Sleep Control을 Disabled로 바꾸고 저장해요.	Press F2 repeatedly right after turning on the PC.\nIn the Power Management (or System Management) menu, set Wake on LAN to LAN Only and Deep Sleep Control to Disabled, then save.
+PC를 켜자마자 F1 키를 여러 번 눌러요.\nConfig > Network 또는 Power 메뉴에서 Wake on LAN을 Enabled로 바꾸고, Deep Sleep이 보이면 Disabled로 바꿔요.	Press F1 repeatedly right after turning on the PC.\nIn the Config > Network or Power menu, set Wake on LAN to Enabled. If you see Deep Sleep, set it to Disabled.
+PC를 켜자마자 Del이나 F2 키를 여러 번 누르면 시작 설정(BIOS)이 열려요.\n전원 관리 메뉴에서 Wake on LAN 또는 PCI-E로 켜기를 Enabled로, ErP나 Deep Sleep을 Disabled로 바꾸고 저장해요.	Press Del or F2 repeatedly right after turning on the PC to open the BIOS.\nIn the power menu, set Wake on LAN or PCI-E wake to Enabled and ErP or Deep Sleep to Disabled, then save.
+BIOS Wake on LAN 설정	BIOS enable Wake on LAN
+집에 둘 폰이 아직 없어요	No home phone yet?
+폰 바꾸기	Change phone
+폰 추가	Add phone
+연결 끊기	Remove
+앱 업데이트	Update app
+연결됨	Connected
+취소	Cancel
+확인	OK
+집에 두는 폰으로 연결할까요?	Connect as the home phone?
+들고 다니는 폰으로 연결할까요?	Connect as an everyday phone?
+예전 폰({0})의 연결은 끊겨요.	This disconnects the old phone ({0}).
+이 폰으로 PC를 켜고 끌 수 있게 돼요.	This phone will be able to turn the PC on and off.
+폰 이름	Phone name
+장소 이름	Place name
+허용	Allow
+거절	Deny
+카메라 없이 설치하기	Install without a camera
+인터넷에 연결해 주세요	Connect to the internet
+설치 파일 저장	Save install file
+닫기	Close
+안드로이드 앱 (*.apk)|*.apk	Android app (*.apk)|*.apk
+저장하지 못했어요.	Could not save.
+저장했어요. 이 파일을 폰으로 보내서 열어 주세요.	Saved. Send this file to the phone and open it there.
+설정	Settings
+언어	Language
+화면 모드	Appearance
+윈도우 시작 시 자동 실행	Start with Windows
+시작할 때 창 숨기기	Hide the window at startup
+저장하지 않은 작업이 있어도 강제로 끄기	Shut down even if there is unsaved work
+이름 바꾸기	Rename
+바꾼 이름은 연결된 폰에도 보여요.	New names also show on the connected phones.
+이 PC	This PC
+장소	Place
+저장	Save
+{0}초 뒤 PC를 꺼요	Shutting down in {0} s
+{0}초 뒤 다시 시작해요	Restarting in {0} s
+{0}초 뒤 {1}에 들어가요	{1} in {0} s
+{0}에서 요청했어요.	Requested from {0}.
+지금 하기	Do it now
+정상 작동 테스트	Test that it works
+자동으로 맞추기	Set automatically
+빠른 시작 끄기	Turn off
+테스트 시작	Start test
+웹에서 찾기	Search the web
+확인하는 중	Checking
+랜선이 없어요. 와이파이만으로는 대부분 켤 수 없으니 공유기와 랜선으로 연결해 주세요.	No network cable. Most PCs can't be turned on over Wi-Fi, so connect a cable to your router.
+연결되어 있어요.	Connected.
+랜선이 꽂혀 있지 않아요.	No LAN cable is plugged in.
+랜선을 연결한 뒤 확인해요.	This is checked after you connect a LAN cable.
+폰으로 켤 준비가 됐어요.	Ready to be turned on by phone.
+폰으로 켤 수 있게 바꿔야 해요. 바꾸는 동안 인터넷이 몇 초 끊겨요.	One setting needs a change. The internet drops for a few seconds.
+폰으로 켜지는지 아직 알 수 없어요. 테스트해 보세요.	We can't tell yet if your phone can turn it on. Run the test.
+켜져 있으면 폰으로 못 켤 수 있어요. 끄면 PC가 조금 천천히 켜져요.	While this is on, your phone may not turn on the PC. Turning it off makes startup a little slower.
+문제가 없어요.	No problem here.
+PC 모델을 알 수 없어요.	Unknown PC model.
+이 PC: {0}	This PC: {0}
+모델마다 메뉴 이름이 조금 다를 수 있어요.	Menu names can differ slightly between models.
+{0}에 폰으로 켜기에 성공했어요.	Turned on by phone successfully on {0}.
+빠른 시작을 끌까요?\n\nPC가 조금 천천히 켜지지만, 폰으로는 더 잘 켜져요.	Turn off fast startup?\n\nThe PC starts a little slower, but your phone can turn it on more reliably.
+먼저 폰을 연결해 주세요.	Connect a phone first.
+안 쓰는 안드로이드 폰(10 이상)을 충전기에 꽂아 두세요. 밖에서도 켤 수 있어요.	A spare Android 10+ phone, left on its charger. Lets you turn on the PC from anywhere.
+평소 쓰는 안드로이드 폰(10 이상)이에요. 버튼으로 PC를 켜고 꺼요.	Your everyday Android phone (10 or later). Tap to turn the PC on and off.
+폰에서 '끄기'를 누르면	When you press Turn off on the phone
+열기	Open
+프로그램 종료	Quit
+여기서 계속 작동 중이에요. 누르면 창이 다시 열려요.	WakeRidge keeps running here. Click to open the window again.
+PC가 완전히 꺼져요.	The PC will shut down completely.
+PC가 {0}에 들어가요.	The PC will go into {0} mode.
+화면이 꺼지고 30초쯤 뒤에 폰에서 켜기를 눌러 주세요.\n\n1분이 지나도 안 켜지면 PC의 전원 단추로 켜세요. 다시 켜지면 결과와 해결 방법을 알려 드려요.	About 30 seconds after the screen goes dark, tap Turn on in the phone app.\n\nIf the PC is not on after a minute, use its power button. When it is back, you will see the result and what to fix.
+방금 PC가 폰의 켜기 버튼으로 켜졌나요?\n\n전원 단추나 키보드로 켰으면 '아니요'를 눌러 주세요.	Did the phone turn the PC on just now?\n\nChoose No if you used the power button or the keyboard.
+예	Yes
+아니요	No
+테스트에 성공했어요. 이제 폰으로 켤 수 있어요.	The test worked. You can now turn the PC on from your phone.
+지금은 집 안에서만 쓸까요?\n\n밖에서는 켤 수 없어요. 집에 둘 폰이 생기면 여기서 언제든 연결하세요.	Use it only at home for now?\n\nYou cannot turn the PC on from outside. You can connect a home phone here at any time.
+집 안에서만 쓰기	Use only at home
+이 PC는 최대 절전이 꺼져 있어요. 켤까요?	Hibernate is off on this PC. Turn it on?
+켜기	Turn on
+지금 연결됨	connected now
+밖에서 쓸 준비가 됐어요.	Ready to use from outside.
+폰 두 대를 연결하세요	Connect two phones
+{0}의 연결을 끊을까요?\n\n이 폰은 바로 쓸 수 없게 돼요. 남은 폰은 집 와이파이에서 앱을 한 번 열면 밖에서도 다시 쓸 수 있어요.	Disconnect {0}?\n\nThis phone stops working right away. On the other phones, open the app once on your home Wi-Fi to use them outside again.\n\nIf the phone is lost, disconnect it on your other PCs too.
+와이파이에 연결해 주세요	Connect to Wi-Fi
+처음 한 번만 하면 돼요.	You only do this once.
+PC에서 연결을 거절했어요	The PC declined the connection
+PC가 다른 요청을 처리하고 있어요	The PC is handling another request
+허용할 시간이 지났어요	The time to allow it has passed
+PC와 연결이 끊겼어요	Lost the connection to the PC
+잠시 뒤 다시 시도해 주세요.	Try again in a moment.
+다시 연결	Connect again
+새 PC 연결: {0}	New PC connected: {0}
+끄기 방식	How to turn off
+PC 다시 시작	Restart PC
+PC를 다시 시작할까요? ({0})	Restart the PC? ({0})
+10초 뒤 다시 시작해요. PC에서 취소할 수 있어요.	Restarting in 10 seconds. You can cancel it on the PC.
+{0}: 연결을 끊을까요?	Disconnect {0}?
+끊기	Disconnect
+바꾸기	Change
+돌아가기	Back
+PC 프로그램도 v{0}으로 업데이트할 수 있어요. 지금 그대로도 작동해요.	The PC program can be updated to v{0}. It still works as it is.
+PC와 연결되면 프로그램에도 적용돼요.	The PC will get this setting when it is connected.
+집에 두는 폰이 없어 집 안에서만 쓸 수 있어요.	No home phone, so this works only at home.
+밖에서 접속하려면	To connect from outside
+이 폰에서 한 번만 로그인해요.	Log in once on this phone.
+자세히	Learn more
+잠시 멈췄어요	Paused
+밖에서 PC를 켤 수 없어요.	You cannot turn on the PC from outside.
+밖에서 접속 준비 중	Getting ready for outside use
+잠시만 기다려 주세요.	Please wait a moment.
+Tailscale에 로그인해 주세요	Log in to Tailscale
+한 번만 하면 돼요.	You only do this once.
+로그인하기	Log in
+한 번만 허용해 주세요	Allow this once
+밖에서도 이 폰에 연결할 수 있게 해요.	This lets you reach this phone from outside.
+허용하기	Allow
+예상보다 오래 걸리고 있어요	This is taking longer than expected
+로그인 완료!	You are logged in!
+거의 다 됐어요. 길면 10분 걸릴 수 있어요.	Almost done. It can take up to 10 minutes.
+아직 준비가 끝나지 않았어요. 인터넷 연결을 확인해 주세요.	Not ready yet. Check the internet connection.
+밖에서 연결할 준비를 하고 있어요. 5분 정도 걸릴 수 있어요. 끝나면 알려 드릴게요.	Getting ready for outside use. This can take about 5 minutes. We will let you know when it is ready.
+로그인 확인	Check login
+밖에서 쓸 준비	Set up outside use
+접속 확인	Check connection
+다시 시도	Try again
+잠시 멈추기	Pause
+잠시 멈출까요? 다시 시작할 때까지 밖에서 켤 수 없어요.	Pause now? You cannot turn on the PC from outside until you start again.
+멈추기	Pause
+밖에서 접속할 수 없어요	Cannot connect from outside
+잠시 멈췄어요. 그 폰의 앱에서 '다시 시작'을 눌러 주세요.	Paused. Tap "Restart" in the app on that phone.
+PC에서 취소했어요.	Canceled on the PC.
+아직 켜지지 않았어요. PC 프로그램의 설정에서 '정상 작동 테스트'를 해 주세요.	The PC is not on yet. In the PC program, open Settings and run "Test that it works".
+PC가 아직 켜져 있어요. 저장하지 않은 작업이 있는지 확인해 주세요.	The PC is still on. Check for unsaved work.
+켜는 중	Turning on
+끄는 중	Turning off
+집 와이파이에 연결되어 있지 않아요	Not on your home Wi-Fi
+PC와 다시 연결해야 해요	This phone must be connected to the PC again
+집 와이파이에서 다시 연결하고 PC에서 허용을 눌러 주세요.	Connect again on your home Wi-Fi and tap Allow on the PC.
+집에 두는 폰이 응답하지 않아요	The home phone is not responding
+연결하지 못했어요	Could not connect
+집에 두는 폰의 전원과 와이파이를 확인해 주세요.	Check the home phone's power and Wi-Fi.
+PC가 꺼져 있거나 프로그램이 실행되고 있지 않아요.	The PC is off or the program is not running.
+이 PC는 최대 절전이 꺼져 있어요. PC 프로그램에서 최대 절전을 골라 켜 주세요.	Hibernate is off on this PC. Select Hibernate in the PC program to turn it on.
+PC가 요청을 거절했어요.	The PC refused the request.
+인터넷 연결을 확인해 주세요.	Check your internet connection.
+켜기 요청을 보냈어요. 집에 두는 폰은 응답하지 않았어요.	Asked the PC to turn on. The home phone did not respond.
+PC를 끌까요? ({0})	Turn off the PC? ({0})
+이 폰	This phone
+{0} 이름	Name of {0}
+연결하는 중	Connecting
+집에 두는 폰을 시작하지 못했어요	Could not start the home phone
+준비 완료 알림	Ready notifications
+Tailscale 앱을 켜 주세요.	Turn on the Tailscale app.
+Tailscale 로그인이 필요해요	Tailscale login is needed
+Tailscale에서 허용을 한 번 눌러 주세요	Allow it once in Tailscale
+밖에서 연결할 준비를 하고 있어요. 보통 5분 안에 끝나요.	Getting ready for outside use. This usually takes less than 5 minutes.
+밖에서 오는 요청을 기다리고 있어요	Waiting for requests from outside
+연결에 문제가 있어요	There is a connection problem
+PC 정보에 문제가 있어요. PC와 다시 연결해 주세요	There is a problem with the PC details. Connect to the PC again
+PC에 닿지 않아요	Cannot reach the PC
+연결된 PC가 없어요	No PC is connected
+집 밖에서 켜려면 집에 두는 폰이 필요해요	A home phone is needed to turn on the PC from outside
+와이파이에 연결되어 있지 않아요	Not connected to Wi-Fi
+집에 두는 폰과 연결에 문제가 있어요	There is a problem connecting to the home phone
+집에 두는 폰 오류	Home phone error
+업데이트 파일에 문제가 있어 설치하지 않았어요.	There was a problem with the update file, so it was not installed.
+최신 버전이에요.	You have the latest version.
+새 버전을 실행하지 못해 이전 버전으로 되돌렸어요.	The new version did not start, so the old one was restored.
+바뀐 점	What's new
+이번에 바뀐 점	What's new in this version
+v{0}으로 업데이트했어요. 누르면 바뀐 점을 볼 수 있어요.	Updated to v{0}. Click to see what's new.
+v{0} 업데이트	Update to v{0}
+처음 한 번만 하면 돼요. 다음 화면에서 이 앱의 설치를 허용해 주세요.	You only do this once. On the next screen, allow this app to install apps.
+계속	Continue
+업데이트하지 못했어요. 앱을 열어 다시 시도해 주세요.	Could not update. Open the app and try again.
+v{0}이 준비됐어요. 눌러서 업데이트하세요.	v{0} is ready. Tap to update.
+업데이트 알림	Update notifications
+새 버전이 준비됐어요. 눌러서 업데이트하세요.	A new version is ready. Tap to update.
+새 버전을 확인하고 있어요.	Checking for a new version.
+새 버전을 받고 있어요. {0}%	Downloading the new version. {0}%
+업데이트를 확인하지 못했어요. 잠시 뒤 다시 확인해요.	Could not check for updates. Trying again later.
+방금 확인	checked just now
+{0}분 전 확인	checked {0} min ago
+{0}시간 전 확인	checked {0} h ago
+자동 업데이트	Automatic updates
+지금 확인	Check now
+업데이트하고 있어요	Updating
+몇 초 뒤 새 버전으로 다시 열려요.	The new version opens in a few seconds.
+업데이트	Update
+새 버전이 준비됐어요.	A new version is ready.
+아직 확인하지 않았어요.	Not checked yet.
+공유기와 인터넷에 연결돼 있어요.	Connected to your router and the internet.
+공유기에는 연결됐지만 인터넷이 안 돼요.	Connected to your router, but there is no internet.
+공유기에 연결돼 있지 않아요.	Not connected to a router.
+랜선으로 연결돼 있어요.	Connected with a network cable.
+와이파이로는 꺼진 PC를 대부분 켤 수 없어요. 공유기와 랜선으로 연결해 주세요.	A PC on Wi-Fi usually can't be woken. Connect it to your router with a cable.
+폰으로 켤 수 있게 바꿔야 해요. 인터넷이 몇 초 끊겨요.	One setting needs a change. The internet drops for a few seconds.
+아직 알 수 없어요. 마지막에 테스트해 봐요.	Not known yet. We'll test it at the end.
+폰이 이 PC에 연결할 수 있어요.	Phones can connect to this PC.
+윈도우가 폰의 연결을 막을 수 있어요.	Windows may block your phone.
+인터넷	Internet
+랜선	Network cable
+폰으로 켜기	Turning on by phone
+폰 연결 허용	Phone connections
+확인 창이 나오면 '예'를 눌러 주세요.\n폰이 이 PC에 연결할 수 있게 해요.	If Windows asks, choose Yes.\nThis lets your phone connect to this PC.
+안녕하세요!	Hello!
+이제 폰으로 PC를 켜고 끌 수 있어요.\n몇 가지만 차례로 준비할게요.	Turn your PC on and off from your phone.\nLet's set it up, one step at a time.
+시작	Start
+PC를 확인할게요	Checking your PC
+모두 준비됐어요.	Everything is ready.
+아래 버튼을 누르면 프로그램이 대신 맞춰요.	Press the button below to fix it for you.
+표시된 것을 고친 뒤 다시 확인해 주세요.	Fix the marked items, then check again.
+다음	Next
+다시 확인	Check again
+그대로 계속하기	Continue anyway
+연결했어요!	Connected!
+집에 두는 폰을 연결하세요	Connect your home phone
+들고 다니는 폰을 연결하세요	Connect your everyday phone
+이제 {0}에서 PC를 켜고 끌 수 있어요.	You can now turn the PC on and off from {0}.
+폰으로 켜졌어요!	Your phone woke the PC!
+폰으로 켜 볼까요?	Shall we try waking it?
+테스트에 성공했어요.	The test worked.
+1. 하던 작업을 저장하고 '테스트 시작'을 누르세요.	1. Save your work, then press Start test.
+2. 화면이 꺼지고 30초쯤 뒤에 폰에서 켜기를 누르세요.	2. About 30 seconds after the screen goes dark, press Turn on on your phone.
+나중에 하기	Do this later
+준비됐어요!	You're all set!
+이 창을 닫아도 뒤에서 계속 작동해요.	It keeps working after you close this window.
+지금은 집 안에서 쓸 수 있어요.	For now, it works at home.
+집 안과 밖에서 쓸 수 있어요.	It works at home and away.
+완료	Done
+포터블	Portable
+삭제했어요.	Removed.
+삭제하지 못했어요.	Couldn't remove it.
+WakeRidge를 삭제할까요?	Remove WakeRidge?
+삭제하면 폰으로 이 PC를 켜거나 끌 수 없어요.	Your phone will no longer turn this PC on or off.
+폰 연결과 설정도 지우기	Also delete phone connections and settings
+삭제	Remove
+이대로 계속해도 돼요.	You can continue as it is.
+지금은 밖에서 쓸 수 없어요	Not available away from home
+해결하기	Fix
+정상 작동 중	Everything is working
+프로그램 삭제	Remove program
+이 포터블 프로그램만 지워요. 설치한 프로그램은 그대로 쓸 수 있어요.	This removes only the portable copy. The installed program stays.
+PC를 끈 다음, 폰의 켜기 버튼으로 정말 켜지는지 봐요.	Turns the PC off, then checks that your phone's Turn on button really works.
+PC를 {0} 상태로 만든 다음, 폰의 켜기 버튼으로 정말 켜지는지 봐요.	Puts the PC in {0} mode, then checks that your phone's Turn on button really works.
+폰으로 켜기 설정	Setting for turning on by phone
+빠른 시작	Fast startup
+그래도 안 켜지면 PC 시작 설정(BIOS)	Still not turning on? PC startup settings (BIOS)
+자세한 점검 보기	Show details
+자세한 점검 접기	Hide details
+지난 테스트에서는 켜지지 않았어요. 아래를 차례로 맞춘 뒤 다시 테스트해 주세요.	The last test did not turn on the PC. Go through the items below, then test again.
+하던 작업을 먼저 저장하세요. 2분쯤 걸려요.	Save your work first. It takes about two minutes.
+지난 테스트에서 켜지지 않았어요.	The last test did not turn on the PC.
+다른 프로그램 때문에 시작하지 못했어요. PC를 다시 시작해 보세요.	Another program is in the way, so WakeRidge could not start. Try restarting the PC.
+해결했어요. 폰으로 QR을 다시 찍어 보세요.\n\n폰이 집 와이파이에 연결돼 있어야 해요.	Fixed. Scan the QR code with your phone again.\n\nThe phone needs to be on your home Wi-Fi.
+건너뛰기	Skip
+윈도우는 폰을 막고 있지 않아요.	Windows is not blocking your phone.
+폰이 이 PC와 같은 와이파이에 연결돼 있는지 확인하고 QR을 다시 찍어 보세요.	Check that your phone is on the same Wi-Fi as this PC, then scan the QR code again.
+다시 허용하기	Allow again
+윈도우가 폰의 연결을 막고 있어요.	Windows is blocking your phone.
+윈도우가 폰의 연결을 막고 있을 수 있어요.	Windows may be blocking your phone.
+아래 버튼을 누르고, 윈도우가 물어보면 '예'를 누르세요.	Press the button below, and choose Yes when Windows asks.
+연결 허용하기	Allow
+아직 해결하지 못했어요. 다시 누르고, 윈도우가 물어보면 '예'를 눌러 주세요.	Not fixed yet. Try again, and choose Yes when Windows asks.
+이미 설치했어요	Already installed
+이전	Back
+Tailscale 로그인하기	Log in to Tailscale
+Tailscale은 밖에 있는 폰과 집에 두는 폰을 안전하게 이어 주는 서비스예요.\n\n이 폰에서 한 번만 로그인하면 돼요. 앱을 따로 깔 필요가 없고, 들고 다니는 폰은 할 일이 없어요.	Tailscale safely links your phone outside to the phone at home.\n\nLog in once on this phone. No extra app is needed, and there is nothing to do on your everyday phone.
+{0}의 화면에서 Tailscale에 로그인해 주세요.\n그 폰은 충전기에 꽂아 두세요.	On {0}, log in to Tailscale.\nKeep that phone on its charger.
+집에 두는 폰의 앱에서 Tailscale에 로그인해 주세요.	In the app on the home phone, log in to Tailscale.
+이 폰을 PC와 연결할게요	Let's connect this phone to your PC
+이 폰을 집에 두는 폰으로 연결할게요	Let's connect this as your home phone
+이 폰을 들고 다니는 폰으로 연결할게요	Let's connect this as your everyday phone
+먼저 앱을 설치해 주세요.	Install the app first.
+앱을 받고 있어요	Downloading the app
+다 받으면 이렇게 해 주세요.	When it finishes, do this.
+알림에서 받은 파일 누르기	Tap the file in your notifications
+안 보이면 화면 맨 위를 아래로 쓸어내리세요. 브라우저 아래쪽에 '열기'가 나오면 그것을 눌러도 돼요.	Can't see it? Swipe down from the top of the screen. If your browser shows Open at the bottom, you can tap that too.
+설치 허용 켜기	Allow the install
+처음 한 번만 물어봐요. 설정에서 켠 뒤 뒤로 가세요. 안 물어보면 넘어가세요.	Asked only the first time. Turn it on in Settings, then go back. Not asked? Skip this.
+설치하고 열기	Install and open
+설치가 끝나면 그 자리에서 열기를 누르세요.	When the install finishes, tap Open right there.
+PC 화면에서 허용 누르기	Press Allow on the PC
+이제 연결이 끝나요.	Then you are connected.
+다시 받기	Download again
+설치했어요	I installed it
+3. 1분이 지나도 안 켜지면 PC의 전원 단추로 켜세요.\n해결 방법을 알려 드려요.	3. If it is not on after a minute, press the PC's power button.\nWe will show you how to fix it.
+AI	AI
+AI 연결	Connect AI
+AI 화면에 보이는 두 자리 숫자를 적어 주세요.	Enter the two-digit number shown on the AI's screen.
+AI가 PC를 켜고 끌 수 있게 돼요.	The AI can turn your PC on and off.
+AI에 새 주소를 넣어 주세요	Put the new address in your AI
+AI에게 물어보기	Ask an AI
+AI와 연결하기	Connect an AI
+Disable key expiry 누르기	Press Disable key expiry
+PC	PC
+PC 고르기	Choose a PC
+PC가 절전에 들어가지 못했어요	The PC could not go to sleep
+{0} 찾기	Find {0}
+{0}가 연결됐어요	{0} is connected
+{0}를 연결할까요?	Connect {0}?
+{0}분 전	{0} min ago
+{0}시간 전	{0} hr ago
+{0}에 PC를 껐어요	Turned the PC off: {0}
+{0}에 PC를 켰어요	Turned the PC on: {0}
+{0}에 상태를 봤어요	Checked the PC: {0}
+{0}에 이 PC를 껐어요	Turned this PC off: {0}
+{0}에 이 PC를 켰어요	Turned this PC on: {0}
+{0}이 지나면 밖에서 쓸 수 없게 돼요.	After {0}, it stops working away from home.
+{0}일 전	{0} days ago
+관리	Manage
+꺼짐	Off
+꼭 봐야 하는 알림	Important notifications
+끊기지 않게 하기	Keep it connected
+내 PC 켜져 있어?	Is my PC on?
+내 PC를 켜고 끄는 앱 "WakeRidge"을 너와 연결하고 싶어. 나는 이런 설정이 처음이야.\n\n연결할 주소(원격 MCP 서버):\n{0}\n\n이렇게 도와줘.\n1. 먼저 네가 어떤 AI인지 말하고, 직접 만든 MCP 서버를 추가할 수 있는지 네 공식 도움말에서 최신 내용을 확인해 줘. 내 요금제나 기기 때문에 안 될 수 있으면 먼저 알려 줘.\n2. 할 수 있으면 어디를 눌러야 하는지 한 번에 한 단계씩만 알려 줘. 내가 "했어"라고 하면 다음 단계로 넘어가 줘. 화면이 설명과 다르면 화면 사진을 보내 달라고 해 줘.\n3. 이름을 적으라고 하면 "WakeRidge", 주소를 적으라고 하면 위 주소를 그대로 넣으면 돼. 클라이언트 ID나 비밀번호 같은 칸은 비워 두면 돼.\n4. 연결을 누르면 네 쪽 화면에 숫자가 나와. 내 폰에서 WakeRidge 앱을 열면 연결할지 물어봐. 네 쪽 화면의 숫자를 거기에 적고 "허용"을 누르라고 알려 줘.\n5. 연결되면 PC가 켜져 있는지 상태만 확인해 줘. 내가 말하기 전에는 PC를 켜거나 끄지 마.\n\n네가 이 연결을 지원하지 않으면 억지로 다른 방법을 만들지 말고, 지원하지 않는다고 알려 줘. 내 비밀번호나 인증 코드는 묻지 마.	I want to connect you to "WakeRidge", an app that turns my PC on and off. I am new to this kind of setup.\n\nAddress to connect (remote MCP server):\n{0}\n\nPlease help me like this.\n1. First tell me which AI you are, and check your official help pages for the latest information on whether I can add my own MCP server. If my plan or device might not allow it, tell me first.\n2. If I can, tell me where to press, one step at a time. When I say "done", go to the next step. If my screen looks different, ask me for a screenshot.\n3. If it asks for a name, I enter "WakeRidge". If it asks for an address, I enter the address above as it is. I can leave fields such as client ID or password empty.\n4. After I press connect, a number appears on your side. When I open the WakeRidge app on my phone, it asks whether to connect. Tell me to enter the number from your side there and press "Allow".\n5. Once connected, only check whether the PC is on. Do not turn the PC on or off until I ask.\n\nIf you do not support this connection, just say so and do not invent another way. Do not ask for my passwords or verification codes.
+눌러서 다시 로그인해 주세요.	Tap to log in again.
+눌러서 AI 화면의 숫자를 적어 주세요.	Tap to enter the number shown on the AI's screen.
+다 됐어요	All done
+다른 프로그램이 막고 있어요. 여기를 눌러 해결하세요.	Another program is blocking it. Click here to fix it.
+다른 프로그램이 막아서 PC가 절전에 들어가지 못했어요. PC 화면에서 '해결하기'를 눌러 주세요.	Another program stopped the PC from sleeping. Press Fix on the PC's screen.
+다시 로그인하기	Log in again
+다시 로그인해 주세요	Please log in again
+들고 다니는 폰 연결	Connect everyday phone
+랜선: {0}	Network cable: {0}
+랜카드: {0}	Network adapter: {0}
+로그인한 지 오래돼서 밖에서 쓰는 연결이 끊겼어요. 집 와이파이에서는 그대로 쓸 수 있어요.	Your login expired, so the connection from outside stopped. It still works on your home Wi-Fi.
+마지막으로 하나만 해 주세요	One last thing
+먼저 앱에서 PC를 연결해 주세요	Connect a PC in the app first
+메인보드: {0}	Mainboard: {0}
+메인보드: 잘 모르겠어. 확인하는 방법부터 알려 줘.	Mainboard: I don't know. First tell me how to find out.
+바꿔야 함	Needs to be changed
+밖에서 PC를 켤 수 없어요	You can't turn on the PC from outside
+밝은 화면, 어두운 화면	Appearance
+방금 전	Just now
+복사했어요	Copied
+복사했어요. AI에게 붙여넣어 주세요.	Copied. Paste it to your AI.
+복사했어요. 쓰는 AI의 대화창에 붙여넣어 주세요.	Copied. Paste it into a chat with the AI you use.
+복사했어요. 쓰는 AI의 대화창에 붙여넣어 주세요.\n\nBIOS에 들어가면 이 화면을 볼 수 없으니 폰의 AI에게 물어보면 편해요. 폰의 WakeRidge 앱에서도 같은 글을 복사할 수 있어요.	Copied. Paste it into a chat with the AI you use.\n\nYou can't see this screen while in the BIOS, so it is easier to ask an AI on your phone. You can copy the same text in the WakeRidge app on the phone.
+빠른 시작: {0}	Fast startup: {0}
+상태 보기, 켜기, 절전이나 끄기	Check, turn on, sleep or shut down
+상황: {0}에서 폰으로 켜기를 눌렀는데 안 켜짐	Situation: from {0}, I pressed Turn on on the phone but the PC did not turn on
+상황: 처음 점검에서 문제가 나왔고, 켜기는 아직 시험하지 않음	Situation: the first check found a problem. I have not tested turning it on yet
+새 앱이 있어요	New app available
+새 주소로 연결하기	Connect with the new address
+새 주소를 넣어 주세요	Needs the new address
+설정을 바꾸지 못했어요. 다시 누르고, 윈도우가 물어보면 '예'를 눌러 주세요.	Could not change the setting. Try again and press Yes if Windows asks.
+설정을 바꿨어요. 폰에서 절전을 다시 눌러 확인해 주세요.	The setting is changed. Press Sleep on the phone again to check.
+아래 버튼으로 페이지 열기	Open the page with the button below
+아래에서 '연결하기'를 누르세요.	Press Connect below.
+아직 쓰지 않았어요	Not used yet
+안 켜지면 AI에게 물어보기	Won't turn on? Ask an AI
+알 수 없음	Unknown
+앱	App
+앱 열기	Open app
+어려우면 AI에게 물어보기	Need help? Ask an AI
+역할	Role
+연결 안 됨	Not connected
+연결된 AI	Connected AIs
+연결된 PC	Connected PCs
+연결된 폰	Connected phones
+연결하기	Connect
+옆의 ⋯ 누르기	Press ⋯ next to it
+요청한 곳: {0}	Requested by: {0}
+윈도우 켜기 설정: {0}	Windows wake settings: {0}
+윈도우: {0}	Windows: {0}
+이 AI가 할 수 있는 일	What this AI can do
+이 앱으로 돌아와 허용 누르기	Come back to this app and press Allow
+이 폰의 이름이에요.	That is this phone's name.
+이 폰의 주소가 바뀌어 AI 연결이 끊겼어요. 눌러서 새 주소를 확인하세요.	This phone's address changed, so the AI was disconnected. Tap to see the new address.
+이대로 두면 6개월 뒤 밖에서 쓸 수 없게 돼요. 한 번만 하면 돼요.	If you skip this, it stops working away from home in 6 months. You only do it once.
+이대로 두면 {0}부터 밖에서 쓸 수 없게 돼요. 한 번만 하면 돼요.	If you skip this, it stops working away from home on {0}. You only do it once.
+이렇게 말해 보세요.	Try saying this.
+이름	Name
+이제 다시 로그인하지 않아도 돼요. 폰은 충전기에 꽂아 두세요.	You won't need to log in again. Keep the phone plugged in.
+정상	OK
+주소 복사	Copy address
+주소를 복사했어요.	Address copied.
+지금은 집 안에서만 쓰고 있어요. 집에 둘 폰이 생기면 연결하세요.	You use this only at home now. Connect a home phone when you have one.
+집에 두는 폰 연결	Connect home phone
+집에 두는 폰을 먼저 연결해 주세요. AI는 그 폰을 거쳐 PC를 켜고 꺼요.	Connect a home phone first. The AI turns the PC on and off through that phone.
+집에 두는 폰의 앱을 먼저 업데이트해 주세요.	Update the app on the home phone first.
+집에 두는 폰의 주소가 바뀌어 연결이 끊겼어요. AI에서 다시 연결해 주세요.	The home phone's address changed, so this was disconnected. Connect again in the AI.
+집에 두는 폰이 아직 준비되지 않았어요. 그 폰의 앱에서 밖에서 쓸 준비를 먼저 마쳐 주세요.	The home phone is not ready yet. In its app, finish the setup for use away from home first.
+처음 안내 다시 보기	Show guide again
+최근에 한 일	Recent activity
+최신 버전이에요	You have the latest version
+켜져 있는 다른 프로그램이 절전을 막고 있어요. 아래 버튼을 누르고, 윈도우가 물어보면 '예'를 누르세요. 그 프로그램은 그대로 써도 돼요.	A running program is blocking sleep. Press the button below, then press Yes if Windows asks. You can keep using that program.
+켜짐	On
+페이지 열기	Open page
+폰에서 WakeRidge 앱을 열고 허용 누르기	Open WakeRidge on the phone and press Allow
+폰으로 내 PC를 켜고 싶은데(Wake-on-LAN) 안 켜져. 나는 초보자야.\n\n{0}\n\n이 모델의 공식 설명서를 먼저 확인하고, BIOS에서 바꿀 것을 한 번에 한 단계씩 알려 줘. 화면이 다르면 사진을 보내 달라고 해 줘. 이 문제와 상관없는 설정이나 BIOS 업데이트는 건드리지 않게 해 줘.	I want to turn on my PC with my phone (Wake-on-LAN), but it does not turn on. I am a beginner.\n\n{0}\n\nCheck the official manual for this model first, then tell me what to change in the BIOS, one step at a time. If my screen looks different, ask me for a photo. Do not have me change settings that are not related to this, or update the BIOS.
+화면	Display
+{0}일 전 확인	checked {0} days ago
+하루	1 day
+일주일	7 days
+30일	30 days
+설치한 뒤 앱을 열면 이 PC를 자동으로 찾아요.	After installing, open the app. It finds this PC.
+방법 1. 폰의 인터넷 주소창에 입력하세요	1. Type this into the phone's browser
+PC와 같은 와이파이에 연결돼 있어야 해요.	The phone must be on the same Wi-Fi as the PC.
+방법 2. 파일을 저장해 폰으로 보내세요	2. Save the file and send it to the phone
+카카오톡이나 USB로 보내면 돼요.	You can use a messenger or a USB cable.
+폰 카메라로 QR을 찍으세요	Scan the QR code with the phone's camera
+이미 설치했다면 앱을 열기만 하면 돼요.	Already installed? Just open the app.
+안드로이드 10 이상	Android 10 or later
+연결이 안 되나요?	Not connecting?
+준비하고 있어요.\n잠시만 기다려 주세요.	Getting ready.\nPlease wait a moment.
+인터넷에 연결하면 QR이 나와요.	Connect to the internet to see the QR code.
+폰 카메라로 QR을 찍고 '앱 받기'를 누르세요	Scan the QR code, then press Get app
+새 앱으로 바꿔도 연결은 그대로 남아요.	The phone stays connected after the update.
+안 쓰는 폰을 충전기에 꽂아 두면\n밖에서도 PC를 켤 수 있어요.	Leave a spare phone on its charger\nto turn on the PC from anywhere.
+평소 쓰는 폰이에요.\n이 폰으로 PC를 켜고 꺼요.	The phone you use every day.\nIt turns the PC on and off.
+어떤 점이 안 되나요?	What is not working?
+카메라를 쓸 수 없어요	I can't use the camera
+다른 방법으로 설치해요	Install another way
+QR을 찍어도 안 열려요	The QR code doesn't open
+막힌 곳을 찾아 해결해요	Find and fix the problem
+QR로 돌아가기	Back to the QR code
+다른 폰으로 바꾸기	Use another phone
+알아보기 쉬운 이름을 적어 주세요.	Enter a name that is easy to recognize.
+PC 상태를 보고, 켜고, 끌 수 있어요.	It can check the PC and turn it on or off.
+누르세요	Tap here
+눌러서 확인	Tap to check
+실패했어요	Failed
+끄기#동작	Turn off
+켜져 있어요#목록	On
+꺼져 있어요#목록	Off
+확인 중	Checking
+켜졌어요	Turned on
+취소했어요	Canceled
+꺼졌어요	Turned off
+위젯	Widget
+위젯에서 누른 일을 하고 있어요	Working on your widget request
+확인 주기	Check every
+새 버전 확인 주기	Check for updates every
+{0}초 뒤 꺼져요	Off in {0}s
+{0}초 뒤	in {0}s
+이미 켜짐	Already on
+이미 꺼짐	Already off
+이미 켜져 있어요	Already on
+이미 꺼져 있어요	Already off
+오픈소스 정보	Open-source licenses
+밖에서 쓰기	Away from home
+PC 프로그램	PC app
+이 앱과 PC 프로그램이 함께 쓰는 프로그램과 글꼴이에요. 누르면 저작권 글이 나와요.	Software and fonts used in this app and the PC app. Tap one to read its license.
+어떤 AI를 쓰세요?	Which AI do you use?
+다른 AI	Another AI
+주소는 이미 복사돼 있어요.	The address is already copied.
+추가 누르고 커스텀 커넥터 추가 고르기	Tap Add, then Add custom connector
+아래 버튼으로 열리는 페이지에 있어요.	It's on the page the button below opens.
+주소 붙여넣고 계속, 추가 누르기	Paste the address, then tap Continue and Add
+연결이 보이면 누르세요.	If you see Connect, tap it.
+AI 설정에서 커넥터나 MCP 찾기	Find connectors or MCP in the AI's settings
+AI마다 이름이 조금 달라요.	The name differs a little between AIs.
+주소 붙여넣기	Paste the address
+아래 버튼으로 복사하세요.	Copy it with the button below.
+PC에서 WakeRidge 열기	Open WakeRidge on your PC
+{0}는 PC에서만 추가할 수 있어요.	{0} can only be set up on a computer.
+'+ AI 연결'을 누르고 {0} 고르기	Click '+ Connect an AI' and pick {0}
+나오는 순서대로 하면 돼요.	Then follow the steps shown there.
+요금제에 따라 켜고 끄기가 안 될 수 있어요.	Turning on and off may not work on some plans.
+지금은 미국에서 영어로만 쓸 수 있어요.	Only available in the US and in English for now.
+주소 복사하고 {0} 열기	Copy address and open {0}
+켜는 중이에요	Turning on
+끄는 중이에요	Turning off
+켜져 있어요	Your PC is on
+꺼져 있어요	Your PC is off
+PC에서 취소할 수 있어요	You can cancel on the PC
+해를 누르면 꺼져요	Tap the sun to turn it off
+달을 누르면 켜져요	Tap the moon to turn it on
+집에 두는 폰이에요. 충전기에 꽂아 두세요.	This is the home phone. Keep it plugged in.
+연결을 확인하고 있어요	Checking the connection
+이 프로그램과 폰 앱이 함께 쓰는 프로그램과 글꼴이에요. 누르면 저작권 글이 나와요.	Software and fonts used in this app and the phone app. Click one to read its license.
+이름은 WakeRidge라고 적으세요.	Name it WakeRidge.
++ 누르고 맞춤형 MCP 서버 추가 고르기	Click +, then Add custom MCP server
+이름과 주소 넣기	Enter the name and address
+플러그인으로 만들기, 설치 누르기	Click Create plugin, then install it
+안내 글이 나오면 읽고 확인하세요.	Read and confirm any notice you see.
+Add a custom app 누르기	Click Add a custom app
+주소 붙여넣고 Next 누르기	Paste the address and click Next
+주소를 복사했어요. 인터넷 창에서 {0}을 열어 주세요.	Address copied. Open {0} in your browser.
+폰이 연결하지 못할 수 있어요	Your phone may not connect
+확인하고 있어요	Checking
+집에 두는 폰을 확인하고 있어요. 1분쯤 걸려요.	Checking the home phone. This takes about a minute.
+다른 프로그램이 막고 있어요.	Another program is keeping it awake.
+폰으로 켤 준비가 됐어요	Ready to turn on from your phone
+집 안에서만 쓸 수 있어요	Works at home only
+지난 테스트에서 켜지지 않았어요	It did not turn on in the last test
+폰으로 켜지지 않을 수 있어요	Your phone may not be able to turn it on
+랜선으로 연결돼 있지 않아요	No network cable connection
+와이파이로는 대부분 켤 수 없어요	Most PCs can't be turned on over Wi-Fi
+랜선이 빠져 있어요	The network cable is unplugged
+지금은 폰으로 켤 수 없어요	Your phone can't turn it on right now
+설정 하나를 바꿔야 해요	One setting needs to change
+그래야 폰으로 켤 수 있어요	Then your phone can turn it on
+다른 PC에서 이 PC를 켜고 끄기	Let other PCs turn this PC on and off
+PC 더 연결하기	Connect more PCs
+PC와 집폰이 서로 다른 곳에 있어서 켜기 신호가 PC까지 못 가요.	The PC and the home phone are on separate networks, so the PC can't be turned on.
+PC가 쓰는 인터넷	PC's internet
+집폰이 쓰는 와이파이	Home phone's Wi-Fi
+같은 공유기로 이어짐	Joined by the same router
+① 여기서 빼서	① Unplug here
+② 여기에 꽂기	② Plug in here
+모뎀	Modem
+WiFi 공유기	Wi-Fi router
+집폰	Home phone
+켜기 신호	Wake signal
+PC 랜선을 옮겨 꽂아 주세요	Move your PC's network cable
+지금	Now
+옮겨 꽂기	Move the cable
+PC 선을 공유기 뒤, 모뎀 선이 꽂힌 곳 옆의 빈 구멍에 꽂아요.	Plug the PC's cable into a free port on the back of the router, next to the modem's cable.
+같은 집에 있는 PC	A PC in the same home
+그 PC에 WakeRidge 설치	Install WakeRidge on that PC
+내 폰으로 QR 찍기	Scan the QR code with your phone
+다른 곳에 있는 PC	A PC somewhere else
+사무실, 부모님 댁	The office, your parents' home
+그곳에 둘 안 쓰는 폰 한 대 연결하기	Connect a spare phone that stays there
+연결을 끊을까요?	Disconnect?
+잃어버린 폰이면 모든 PC에서 끊어 주세요. 꺼져 있는 PC는 켜지면 끊어져요.	If you lost this phone, disconnect it from all PCs. PCs that are off disconnect it when they turn on.
+모든 PC에서 끊기	Disconnect from all PCs
+이 PC에서만 끊기	Disconnect from this PC only
+이 집에 두는 {0}도 저절로 연결됐어요.	Your home phone {0} was connected automatically.
+옮겨 꽂았어요	I moved it
+다른 PC	Other PCs
+다른 PC도 여기서 켤 수 있어요.	You can turn on your other PCs from here.
+그 PC에 WakeRidge를 설치하고 내 폰으로 QR을 찍으면 돼요.	Install WakeRidge on that PC and scan its QR code with your phone.
+확인할 수 없어요	Can't check right now
+{0}에는 랜선이 꽂혀 있지 않아요.	{0} has no network cable plugged in.
+켜기 신호는 보냈지만 켜지지 않을 수 있어요. 그 PC를 공유기와 랜선으로 연결해 주세요.	The wake signal was sent, but the PC may not turn on. Connect it to the router with a network cable.
+배터리 {0}%. 충전기에 꽂아 주세요	Battery {0}%. Please plug it in
+켜기 신호가 PC까지 못 가요	The wake signal can't reach this PC
+PC 랜선을 옮겨 꽂으면 돼요.	Moving the PC's network cable fixes it.
+안 켜졌어요	Didn't turn on
+안 꺼졌어요	Didn't turn off
+그 PC에서 취소했어요	Canceled on that PC
+다른 프로그램이 절전을 막고 있어요	Another program is blocking sleep
+PC 연결하기	Connect a PC
+{0}대 더 보기	{0} more
+어떤 PC를 켜고 끌까요?	Which PC should this control?
+안녕하세요	Hello
+PC를 찾고 있어요	Looking for your PC
+PC와 같은 와이파이여야 해요.	It has to be the same Wi-Fi as your PC.
+PC에 아직 설치 안 했어요	Not installed on my PC yet
+설치하면 저절로 찾아요	We'll find it once it's installed
+주소 복사하기	Copy the address
+PC에 WakeRidge를\n설치해 주세요	Install WakeRidge\non your PC
+PC 인터넷 창에 이 주소를 적으세요.	Type this address in your PC's browser.
+설치했는데 연결이 안 돼요	Installed, but it won't connect
+PC가 켜져 있어야 해요.	Your PC has to be on.
+같은 와이파이인지 보기	Check the Wi-Fi
+폰을 집 와이파이에 연결해 주세요.	Connect your phone to your home Wi-Fi.
+그래도 안 되면 QR 찍기	Still nothing? Scan the QR
+PC의 "+ 폰 추가"를 누르고\n폰 카메라로 QR을 찍어 주세요.	Press "+ Add phone" on your PC\nand scan the QR with your phone's camera.
+이렇게 해 보세요	Try this
+다시 찾기	Search again
+PC를 찾았어요	Found your PC
+연결을 누르고\nPC 화면에서 허용을 눌러 주세요.	Press Connect,\nthen press Allow on your PC.
+연결	Connect
+PC 이름은 그 PC의\nWakeRidge 창에 나와 있어요.	Each PC's name is shown\nin its WakeRidge window.
+PC가 {0}대 있어요	Found {0} PCs
+연결할 PC를 골라 주세요.	Choose the PC to connect.
+들고 다닐 폰	Phone you carry
+이 폰으로 PC를 켜고 꺼요	Turns your PC on and off
+집에 둘 폰	Home phone
+밖에서도 PC를 켤 수 있게 해 줘요	Lets you turn on your PC from anywhere
+이 폰을 어떻게 쓸까요?	How will you use this phone?
+{0}에 이미 연결된 폰이 있어요.	{0} already has a phone connected.
+PC에서 허용을 눌러 주세요	Press Allow on your PC
+이제 집에서 켤 수 있어요	You're set at home
+밖에서도 켜려면\n안 쓰는 폰 한 대를 집에 두세요.	To turn it on from outside,\nleave a spare phone at home.
+집에 둘 폰 연결하기	Connect a home phone
+안 쓰는 폰 한 대면 돼요. 충전기에 꽂아 두세요.	Any spare phone will do. Keep it plugged in.
+집에 두는 폰의 '연결하기' 누르기	Press Connect next to Home phone
+PC 화면에 QR이 나와요.	A QR code appears on the PC.
+집에 둘 폰의 카메라로 QR 찍기	Scan it with the spare phone's camera
+그 폰이 집 와이파이에 연결돼 있어야 해요.	That phone has to be on your home Wi-Fi.
+같은 와이파이에서 PC 찾기	Find PCs on this Wi-Fi
+어떤 PC를 볼까요?	Which PC?
+다른 PC 보기	See other PCs
+이 폰을 집에 두는 폰으로 바꿀까요? 충전기에 꽂아 두고 쓰는 폰이에요.	Use this as the home phone? It should stay plugged in.
+이 폰을 들고 다니는 폰으로 바꿀까요? 밖에서도 켜려면 집에 둘 다른 폰이 필요해요.	Use this as the phone you carry? To turn on your PC from outside, you'll need another home phone.
+바꾸는 중이에요.	Changing…
+이미 집에 두는 폰이 있어요. PC에서 그 폰의 연결을 먼저 끊어 주세요.	There's already a home phone. Disconnect it on your PC first.
+PC 프로그램을 먼저 업데이트해 주세요.	Update the PC program first.
+집 와이파이에서, 연결된 PC를 모두 켜 놓고 다시 해 주세요.	Try again on your home Wi-Fi with all connected PCs turned on.
+이 폰의 배터리가 {0}%예요. 충전기에 꽂아 주세요.	This phone's battery is at {0}%. Please plug it in.
+집에 두는 폰의 배터리가 {0}%예요. 충전기에 꽂아 주세요.	The home phone is at {0}% battery. Please plug it in.
+WakeRidge를 설치할게요	Install WakeRidge
+설치할 곳	Install location
+설치할 폴더를 고르세요	Choose where to install
+이 폴더에는 설치할 수 없어요.\n다른 폴더를 골라 주세요.	WakeRidge can't be installed in this folder.\nPlease choose another one.
+설치	Install
+개인정보 처리방침	Privacy policy
+개인정보 처리방침에 동의해 주세요	Please accept the privacy policy
+동의	Accept
+동의하고 시작	Accept and start
+AI를 연결할까요?	Connect this AI?
+AI 화면의 숫자	Number on the AI's screen
+숫자가 달라요. AI 화면의 숫자를 다시 확인해 주세요.	The number doesn't match. Check the number on the AI's screen again.
+PC에도 이 숫자가 보여야 해요.	Your PC should show this same number.
+폰에도 이 숫자가 보이면 허용하세요	Allow only if your phone shows this number
+PC 프로그램이 옛 버전이에요	The PC program is out of date
+PC의 WakeRidge를 업데이트한 뒤\n다시 연결해 주세요.	Update WakeRidge on the PC,\nthen connect again.
+폰의 WakeRidge가 옛 버전이에요.\n폰 카메라로 QR을 찍어 새 앱을 받아 주세요.	WakeRidge on the phone is out of date.\nScan the QR code with the phone's camera to get the new app.
+연결할 수 없어요	Can't connect
+AI에서 연결을 지우고 처음부터 다시 해 주세요.	Remove the connection in the AI and start over.
+폰에서 허용해 주세요	Allow it on your phone
+폰에서 WakeRidge 앱을 열고, 이 숫자를 적은 뒤 허용을 누르세요.	Open WakeRidge on your phone, enter this number, and press Allow.
+앱이 숫자를 묻지 않으면 앱의 설정에서 'AI 연결'을 누르세요.	If the app doesn't ask for a number, press "Connect AI" in its settings.
+AI에서 처음부터 다시 해 주세요.	Start over in the AI.

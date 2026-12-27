@@ -1,0 +1,2 @@
+<!-- widgets.py가 만든 파일 -->
+<layoutAnimation xmlns:android="http://schemas.android.com/apk/res/android" android:animation="@anim/w_moon_up" android:delay="0" />

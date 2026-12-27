@@ -1,0 +1,6 @@
+<!-- widgets.py가 만든 파일 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="1000dp" android:height="59dp" android:viewportWidth="1000" android:viewportHeight="59"><group android:translateX="466" android:translateY="-21">
+    <path android:fillColor="#211B52" android:pathData="M-700,82V78L-60,78L-8,68L10,46L22,60L34,50L46,60L58,46L76,67L130,74L200,64L300,76L1200,76V82Z" />
+    <path android:fillColor="#F9A583" android:pathData="M58,46L46,60V69L62,52ZM34,50L22,60V69L34,59Z" />
+    <path android:fillColor="#FFFAF3" android:pathData="M10,46L22,60V69L6,52ZM34,50L46,60V69L34,59Z" />
+</group></vector>

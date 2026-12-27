@@ -1,0 +1,6 @@
+android/signing/
+android/tailnet/.tailscale/
+build/
+bin/
+obj/
+.gradle/

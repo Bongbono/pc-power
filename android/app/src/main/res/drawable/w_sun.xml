@@ -1,0 +1,5 @@
+<!-- widgets.py가 만든 파일 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="42dp" android:height="42dp" android:viewportWidth="42" android:viewportHeight="42">
+    <path android:fillColor="#FFDF9A" android:fillAlpha=".25" android:pathData="M0,21a21,21 0 1 0 42,0a21,21 0 1 0 -42,0Z" />
+    <path android:fillColor="#FFE39C" android:fillAlpha="1" android:pathData="M7,21a14,14 0 1 0 28,0a14,14 0 1 0 -28,0Z" />
+</vector>

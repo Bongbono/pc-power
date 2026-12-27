@@ -1,0 +1,4 @@
+<!-- widgets.py가 만든 파일 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#211B52" />
+</shape>

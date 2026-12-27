@@ -1,0 +1,11 @@
+<!-- widgets.py가 만든 파일 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="100dp" android:height="230dp" android:viewportWidth="100" android:viewportHeight="230">
+    <path android:pathData="M0,0H100V230H0Z"><aapt:attr name="android:fillColor">
+        <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="230">
+            <item android:offset="0" android:color="#0D0F33" />
+            <item android:offset="0.435" android:color="#3A3478" />
+            <item android:offset="0.565" android:color="#3A2F80" />
+            <item android:offset="0.826" android:color="#A05590" />
+            <item android:offset="1" android:color="#F0906E" />
+        </gradient></aapt:attr></path>
+</vector>

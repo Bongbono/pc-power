@@ -1,0 +1,2 @@
+<!-- widgets.py가 만든 파일 -->
+<translate xmlns:android="http://schemas.android.com/apk/res/android" android:fromYDelta="90%p" android:toYDelta="0%p" android:duration="800" android:startOffset="0" android:interpolator="@interpolator/ease" android:fillAfter="true" />
