@@ -74,12 +74,6 @@ Both the PC program and the app update themselves.
 > [!NOTE]
 > The program is not code-signed yet, so Windows may show a warning when you open it. See [If something does not work](#if-something-does-not-work) for how to open it.
 
-## What's new in v1.0.1
-
-- Setup now shows that it is installing, and WakeRidge no longer opens behind other windows afterwards.
-- The keys that connect your phones are locked on the PC. A copied settings file does not work on another PC.
-- On your home network, on, off and status messages between the PC and your phones are now encrypted.
-
 ## How it works
 
 Turning on a PC from outside your home usually means finding your router settings and opening a port. That is hard if you have never done it.
