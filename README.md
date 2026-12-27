@@ -11,12 +11,11 @@
 
 ## Why WakeRidge
 
-1. **Simple to set up.** You do not need to type IP addresses or change router settings. Install it, scan a QR code, and follow the steps on screen.
-2. **Safer, because your PC is not left open to the internet.** You do not need to leave your front door open just to turn on your PC from outside. The phone at home turns it on from the inside, and it listens only to those you allowed.<br>And if someone still managed to control WakeRidge? They could turn your PC on and off, restart it, and change its name. WakeRidge has no feature for viewing your screen or files. That would be a very bored hacker.
-3. **One phone for all your PCs.** The living room PC, the studio PC and the office PC are all in one app, grouped by place. You do not need a separate app for each PC.
-4. **Many phones for one place.** Connect the phones of your family or coworkers, and any of them can turn the PC on and off. No more calls asking, "I'm out, can you turn on my PC?"
-5. **Just ask your AI.** Say "Turn on my PC" to an AI assistant such as Claude, and it does. [See how it works](#turn-your-pc-on-by-asking-an-ai).
-6. **No more bending down. No more getting up.**
+1. **Simple to set up.** You do not need to type IP addresses, change router settings or open ports. Install it, scan a QR code, and follow the steps on screen. Leave a spare phone at home, and it turns on your PC when you are away.
+2. **One phone for all your PCs.** The living room PC, the studio PC and the office PC are all in one app, grouped by place. You do not need a separate app for each PC.
+3. **Many phones for one place.** Connect the phones of your family or coworkers, and any of them can turn the PC on and off. No more calls asking, "I'm out, can you turn on my PC?"
+4. **Just ask your AI.** Say "Turn on my PC" to an AI assistant such as Claude, and it does. [See how it works](#turn-your-pc-on-by-asking-an-ai).
+5. **No more bending down. No more getting up.**
    - **Turning it on:** Is your PC under the desk, or on the other side of the room? Turn it on from your chair. The only problem: "The power button is too far away" is no longer a good excuse for not working.
    - **Turning it off:** You lie down for a short rest, and then you notice the noise of your PC. You are sleepy and already comfortable. Stay there, and turn it off from your bed or sofa.
 
@@ -83,7 +82,7 @@ Both the PC program and the app update themselves.
 
 ## How it works
 
-Turning on a PC from outside your home usually means opening a port on your router. That takes extra work, and it can be a security risk.
+Turning on a PC from outside your home usually means finding your router settings and opening a port. That is hard if you have never done it.
 
 **WakeRidge works without opening a port.** A spare phone stays at home, already connected to your home network. When you tap **Turn on**, the spare phone receives your request and sends the turn-on signal to your PC from inside your home. That is why you need a spare phone.
 
@@ -92,8 +91,8 @@ Turning on a PC from outside your home usually means opening a port on your rout
   <img src="images/flow-light.png" alt="Your phone sends a request through Tailscale to the spare phone at home. The spare phone sends the turn-on signal to your PC inside your home network. No router ports are open.">
 </picture>
 
-- **Your router stays as it is.** There are no ports to open.
-- **Your PC is not directly open to the internet.** Requests from outside go to the spare phone first.
+- **Your router stays as it is.** There are no ports to open and no addresses to type.
+- **You connect with a QR code.** You scan only once for each phone.
 - **Only those you allowed can control it.** The spare phone accepts requests only from the phones and PCs that you connected, and from an AI that you allowed.
 
 Turning off works the same way. To control PCs in another place, such as your office or your parents' home, keep one spare phone there too.
