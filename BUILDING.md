@@ -5,7 +5,7 @@
 - `windows/` PC 프로그램 (.NET Framework 4.8, 실행 파일 하나). APK를 안에 넣어 QR로 나눠 줍니다.
 - `android/core/` 통신과 암호화, `android/app/` 화면과 집에 두는 폰의 서버, `android/tailnet/` 앱에 넣는 Tailscale
 - `i18n/` 번역(en.tsv)과 버전마다 바뀐 점(changes.*.txt). 두 프로그램이 함께 씁니다.
-- `shared/update-address.txt` 두 프로그램이 업데이트를 받을 저장소
+- `shared/update-address.txt` 두 프로그램이 업데이트를 받을 저장소. 저장소 이름은 wakeridge로 바뀌었지만, 이미 깔린 프로그램은 옛 이름(pc-power)으로 찾고 GitHub가 이어 줍니다. 옛 이름으로 새 저장소를 만들면 업데이트가 끊깁니다.
 - `shared/privacy.*.md` 개인정보 처리방침. 두 프로그램이 함께 보여 줍니다.
 - `design/` 아이콘 원본(icon.svg)과 PC 아이콘을 만드는 `icon.py`, 오픈소스 정보(`shared/licenses.txt`)를 만드는 `licenses.py`. 라이브러리를 바꾸면 `licenses.py`를 다시 돌립니다.
 - `android/app/widgets.py` 위젯의 배치, 그림, 움직임 XML을 만듭니다. 위젯 모양은 만들어진 XML이 아니라 이 파일에서 고칩니다.
