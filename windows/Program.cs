@@ -47,6 +47,7 @@ namespace PcPower
             if (!Setup.IsInstalled && !Setup.IsPortable) { Setup.Install(); return; }
             Updater.CleanUp(Application.ExecutablePath);
             bool withWindows = Array.IndexOf(args, "--tray") >= 0;
+            Front.Allow();
             if (Tell("/local/show")) return;
 
             var config = Config.Load();
@@ -79,7 +80,7 @@ namespace PcPower
             }
             if (!Again) return;
             server.Stop();
-            Process.Start(Application.ExecutablePath);
+            Front.Start(Application.ExecutablePath);
         }
 
         static void UseSaved(Config config) { Ui.UseTheme(config.Theme); Words.UseLanguage(config.Language); }

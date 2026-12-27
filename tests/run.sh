@@ -3,9 +3,9 @@
 # phone은 TESTS="--tests *CoreTest.wholeStory"처럼 골라서 돌릴 수 있다.
 # 윈도우 프로그램을 Mono로 띄우고 확인한다. 전원 명령은 실행하지 않고 기록만 한다.
 cd "$(dirname "$0")"
-export PCPOWER_DIR=$(mktemp -d) PCPOWER_DRYRUN=1 DISPLAY=:77 LANG=ko_KR.UTF-8
+export PCPOWER_DIR=$(mktemp -d) PCPOWER_PLAIN=${PCPOWER_PLAIN-1} PCPOWER_DRYRUN=1 DISPLAY=${SCREEN:-:77} LANG=ko_KR.UTF-8
 OUT=${OUT:-/tmp}
-Xvfb :77 -screen 0 800x700x24 >/dev/null 2>&1 & XV=$!
+Xvfb $DISPLAY -screen 0 800x700x24 >/dev/null 2>&1 & XV=$!
 sleep 1
 cp "${EXE:-/tmp/winout/PcPower.exe}" "$PCPOWER_DIR/PcPower.exe"; echo '{"Guided":true,"Agreed":true,"FirewallAsked":true,"TrayTold":true}' > "$PCPOWER_DIR/config.json" # 설치를 마친 상태
 [ "$1" = awake ] && export PCPOWER_STAYAWAKE=1

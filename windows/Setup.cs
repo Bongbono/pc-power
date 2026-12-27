@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
@@ -67,32 +68,49 @@ namespace PcPower
         public static bool IsPortable => !IsInstalled && File.Exists(Path.Combine(Path.GetDirectoryName(Me), "portable.txt"));
 
         /// 처음이면 설치할 곳을 묻고, 그 폴더에 복사해 두고 그쪽을 실행한다. 새 버전도 같은 방법으로 덮어쓴다.
+        /// 끝날 때까지 창을 닫지 않는다. 진행 중인 것을 보여 주고, 새로 켠 프로그램의 창이 다른 창 뒤로 가지 않게 한다.
         public static void Install()
         {
-            if (!File.Exists(Installed))
-                using (var d = new PlaceDialog(Ui.Font(9.75f), Ui.Icon, Folder)) { d.ShowDialog(); if (d.Picked == null) return; installed = Path.Combine(d.Picked, ExeName); }
-            try
+            var there = VersionOf(Installed);
+            using (var d = new SetupDialog(Ui.Font(9.75f), Ui.Icon, Folder, there == null ? null : Newer(there) ? L("업데이트하고 있어요") : L("WakeRidge를 열고 있어요"))) d.ShowDialog();
+        }
+
+        /// 예전에 받은 파일을 다시 열어도 그사이 업데이트한 프로그램을 되돌리지 않는다.
+        static bool Newer(Version there) => there <= Assembly.GetExecutingAssembly().GetName().Version && !SameFile(Me, Installed);
+
+        /// 이 폴더에 설치하고 실행한다. 화면 스레드가 아닌 곳에서 부른다. 새로 켠 프로그램을 돌려준다.
+        public static Process Place(string folder)
+        {
+            installed = Path.Combine(folder, ExeName);
+            var there = VersionOf(Installed);
+            bool copy = there == null || Newer(there);
+            var running = Program.RunningFile();
+            if (running != null && (copy || !Same(running, Installed))) // 포터블로 쓰던 것도 끝내고 설정을 이어받는다.
             {
-                var there = VersionOf(Installed);
-                // 예전에 받은 파일을 다시 열어도 그사이 업데이트한 프로그램을 되돌리지 않는다.
-                bool copy = there == null || there <= Assembly.GetExecutingAssembly().GetName().Version && !SameFile(Me, Installed);
-                var running = Program.RunningFile();
-                if (running != null && (copy || !Same(running, Installed))) // 포터블로 쓰던 것도 끝내고 설정을 이어받는다.
-                {
-                    Program.Tell("/local/quit");
-                    for (int i = 0; i < 40 && Program.Running() != null; i++) Thread.Sleep(250);
-                }
-                if (copy)
-                {
-                    Directory.CreateDirectory(Folder);
-                    Retry(() => File.Copy(Me, Installed, true));
-                    // 인터넷에서 받았다는 표시가 복사본에 남으면 켤 때마다 확인 창이 나온다.
-                    DeleteMark(Installed + ":Zone.Identifier");
-                }
-                using (var k = Registry.CurrentUser.CreateSubKey(ListKey)) k.SetValue("InstallLocation", Folder); // 새로 켜진 프로그램이 자기 자리를 알 수 있게 먼저 적는다.
-                Process.Start(Installed);
+                Program.Tell("/local/quit");
+                for (int i = 0; i < 40 && Program.Running() != null; i++) Thread.Sleep(250);
             }
-            catch (Exception e) { Ask.Tell(null, L("설치하지 못했어요.") + "\n" + e.Message); }
+            if (copy)
+            {
+                Directory.CreateDirectory(Folder);
+                Retry(() => File.Copy(Me, Installed, true));
+                // 인터넷에서 받았다는 표시가 복사본에 남으면 켤 때마다 확인 창이 나온다.
+                DeleteMark(Installed + ":Zone.Identifier");
+            }
+            using (var k = Registry.CurrentUser.CreateSubKey(ListKey)) k.SetValue("InstallLocation", Folder); // 새로 켜진 프로그램이 자기 자리를 알 수 있게 먼저 적는다.
+            return Front.Start(Installed);
+        }
+
+        /// 켠 프로그램의 창이 나올 때까지 기다려 앞으로 부른다. 처음 켤 때는 백신이 살펴보느라 몇 초 걸리기도 한다.
+        /// 이미 켜져 있던 프로그램이 창을 열면, 새로 켠 것은 바로 끝난다.
+        public static void Await(Process p)
+        {
+            for (int i = 0; p != null && i < 300 && !p.HasExited; i++)
+            {
+                p.Refresh();
+                if (p.MainWindowHandle != IntPtr.Zero) { Front.Bring(p.MainWindowHandle); return; }
+                Thread.Sleep(100);
+            }
         }
 
         [DllImport("kernel32.dll", EntryPoint = "DeleteFileW", CharSet = CharSet.Unicode)]
@@ -248,16 +266,19 @@ namespace PcPower
         }
     }
 
-    /// 처음 설치할 때 설치할 곳을 보여 주고 바꿀 수 있게 한다. 설치를 누르지 않으면 Picked가 null
-    class PlaceDialog : Dialog
+    /// 처음 설치할 때 설치할 곳을 보여 주고 바꿀 수 있게 한다. "설치"를 누르면 같은 창이 "설치하는 중"으로 바뀐다.
+    /// doing이 있으면 이미 설치한 자리에 하는 것이라 묻지 않고 바로 시작한다.
+    class SetupDialog : Dialog
     {
-        public string Picked;
+        readonly Panel ask = new Panel(), work = new Panel();
+        readonly TextBox where;
+        bool busy;
 
-        public PlaceDialog(Font font, Icon icon, string folder) : base(font, icon, 460, 232)
+        public SetupDialog(Font font, Icon icon, string folder, string doing) : base(font, icon, 460, 232)
         {
             int y = Intro(L("WakeRidge를 설치할게요"), "");
             Say(L("설치할 곳"), 24, y + 8, 300, 22);
-            var where = Box("", 24, y + 42, 412);
+            where = Box("", 24, y + 42, 412);
             where.ReadOnly = true; where.MaxLength = 0; where.TabStop = false; where.Text = folder;
             Button(L("바꾸기"), false, () =>
             {
@@ -268,9 +289,49 @@ namespace PcPower
                     if (Setup.CanUse(next)) where.Text = next; else Ask.Tell(this, L("이 폴더에는 설치할 수 없어요.\n다른 폴더를 골라 주세요."));
                 }
             }, 344, y, 92, 34);
-            ActiveControl = Wide(L("설치"), () => { Picked = where.Text; Close(); }, y + 92, true);
+            var go = Wide(L("설치"), Begin, y + 92, true);
+            Gather(ask);
+
+            Put(new Spinner(), 210, 48, 40, 40);
+            Head(doing ?? L("설치하는 중이에요"), 24, 108, 412, 32).TextAlign = ContentAlignment.MiddleCenter;
+            Middle(L("잠시만 기다려 주세요. 끝나면 저절로 열려요."), 148, 24);
+            Gather(work);
+            work.Visible = false;
+            ActiveControl = go;
             Fit();
+            if (doing != null) { Swap(true); Shown += (s, e) => Begin(); }
         }
+
+        /// 지금까지 놓은 부품들을 한 장에 모은다.
+        void Gather(Panel page)
+        {
+            page.SetBounds(0, 0, ClientSize.Width, ClientSize.Height); page.BackColor = Ui.Back;
+            foreach (var c in Controls.Cast<Control>().Where(c => !(c is Panel)).ToArray()) page.Controls.Add(c);
+            Controls.Add(page);
+        }
+
+        void Swap(bool working) { busy = working; work.Visible = working; ask.Visible = !working; }
+
+        void Begin()
+        {
+            Swap(true);
+            var folder = where.Text;
+            new Thread(() =>
+            {
+                string bad = null;
+                try { Setup.Await(Setup.Place(folder)); }
+                catch (Exception e) { bad = e.Message; Util.Log("설치하지 못함: " + e); }
+                BeginInvoke((Action)(() =>
+                {
+                    if (bad != null) { Ask.Tell(this, L("설치하지 못했어요.") + "\n" + bad); Swap(false); return; } // 다른 폴더를 골라 다시 할 수 있다.
+                    busy = false;
+                    Close();
+                }));
+            }) { IsBackground = true }.Start();
+        }
+
+        /// 설치하는 도중에는 닫히지 않는다. 윈도우를 끌 때는 막지 않는다.
+        protected override void OnFormClosing(FormClosingEventArgs e) { if (busy && e.CloseReason == CloseReason.UserClosing) e.Cancel = true; base.OnFormClosing(e); }
     }
 
     class UninstallDialog : Dialog

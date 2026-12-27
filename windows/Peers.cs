@@ -112,25 +112,38 @@ namespace PcPower
 
         // ---- 바로 묻기 ----
 
-        /// 폰이 PC에 물을 때와 같은 방법으로 서명한다. 닿지 않으면 Silent
+        /// 잠근 요청을 모르는 v1.0.0의 PC들과, 그것을 알게 된 시각. 업데이트했을 수 있으니 10분마다 다시 잠가서 물어본다.
+        static readonly System.Collections.Concurrent.ConcurrentDictionary<string, long> plain = new System.Collections.Concurrent.ConcurrentDictionary<string, long>();
+
+        /// 폰이 PC에 물을 때와 같은 방법으로 잠그고 서명한다. 닿지 않으면 Silent
         public static Dictionary<string, object> Direct(IPEndPoint at, Peer p, string method, string path, string body = "")
         {
             long offset = 0;
+            bool clear = plain.TryGetValue(p.Id, out var since) && Server.NowMs() - since < 600000;
             for (int go = 0; ; go++)
             {
                 string time = (Server.NowMs() + offset).ToString(), nonce = Util.RandomHex(12), answer, proof; int code;
+                string how = clear ? method : "POST", where = clear ? path : Server.SealedPath;
+                var key = clear ? null : Server.LanKey(p.Key);
+                var text = clear ? body : Convert.ToBase64String(Gcm.Seal(key, "to-pc\n" + nonce, new JavaScriptSerializer().Serialize(new { method, path, body, about = new Dictionary<string, string>() })));
                 try
                 {
-                    var r = (HttpWebRequest)WebRequest.Create("http://" + at + path);
-                    r.Method = method; r.Proxy = null; r.Timeout = 2500; r.ReadWriteTimeout = 6000; r.KeepAlive = false;
+                    var r = (HttpWebRequest)WebRequest.Create("http://" + at + where);
+                    r.Method = how; r.Proxy = null; r.Timeout = 2500; r.ReadWriteTimeout = 6000; r.KeepAlive = false;
                     r.Headers["X-Device"] = "peer-" + p.KeyId; r.Headers["X-Time"] = time; r.Headers["X-Nonce"] = nonce; r.Headers["X-Version"] = Program.Version;
-                    r.Headers["X-Sign"] = Util.Hmac(p.Key, method + "\n" + path + "\n" + time + "\n" + nonce + "\n" + body);
-                    if (method == "POST") Body(r, body);
+                    r.Headers["X-Sign"] = Util.Hmac(p.Key, how + "\n" + where + "\n" + time + "\n" + nonce + "\n" + text);
+                    if (how == "POST") Body(r, text);
                     using (var a = Answer(r)) { code = (int)a.StatusCode; proof = a.Headers["X-Answer"]; answer = Read(a); }
                 }
                 catch (WebException e) { throw new Silent(e.Message); }
                 // 서명이 없으면 그 PC가 보낸 답이 아닐 수 있다.
                 if (!Util.SameText(proof, Util.Hmac(p.Key, Server.AnswerText(nonce, code, Encoding.UTF8.GetBytes(answer))))) throw new Silent("서명이 없는 답");
+                if (!clear && !answer.StartsWith("{", StringComparison.Ordinal))
+                {
+                    try { answer = Gcm.Open(key, "to-phone\n" + nonce, Convert.FromBase64String(answer)); } catch (FormatException) { answer = null; }
+                    if (answer == null) throw new Silent("답을 읽을 수 없음");
+                }
+                else if (!clear && code == 404) { plain[p.Id] = Server.NowMs(); clear = true; go--; continue; }
                 var o = Json(answer);
                 if (code == 200) return o;
                 var why = o.TryGetValue("error", out var w) ? w as string ?? "" : "";

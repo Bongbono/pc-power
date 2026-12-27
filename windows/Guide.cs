@@ -72,6 +72,8 @@ namespace PcPower
         readonly Label[] lines = new Label[3];
         readonly Label scan = new Label { TextAlign = ContentAlignment.TopCenter }, already = new Label { TextAlign = ContentAlignment.TopCenter, ForeColor = Ui.Sub };
         readonly Spinner spin = new Spinner();
+        /// 인사 화면의 책임 안내. 동의 버튼 바로 위에 둔다.
+        readonly Label duty = new Label { TextAlign = ContentAlignment.TopCenter, ForeColor = Ui.Sub };
         readonly NetPicture net = new NetPicture();
         /// 시작을 누르고 준비가 끝나기를 기다리는 중
         bool preparing;
@@ -130,6 +132,8 @@ namespace PcPower
             for (int i = 0; i < 3; i++) Put(lines[i] = new Label { Font = Ui.Font(11f), TextAlign = ContentAlignment.MiddleCenter }, 90, 176 + i * 76, 580, 60);
 
             Put(net, 60, 158, 640, 290);
+            duty.Text = Duty;
+            Put(duty, 90, 400, 580, 44);
             main = Make("", Main); main.Primary = true; main.Font = Ui.Font(12f, true);
             Put(main, 240, 464, 280, 46);
             other = Make("", Other); other.Quiet = true;
@@ -142,6 +146,8 @@ namespace PcPower
             Step = config.WakeTest != null ? Test : Hello;
             Draw();
         }
+
+        public static string Duty => L("보안에 신경 썼지만 완벽하게 보장할 수는 없어요.\n쓰다가 생긴 손해는 법이 허용하는 범위에서 책임지지 않아요.");
 
         void Put(Control c, int x, int y, int w, int h) { c.SetBounds(x, y, w, h); Controls.Add(c); }
         RoundButton Make(string text, Action click) { var b = new RoundButton { Text = text, Font = Font }; b.Click += (s, e) => click(); return b; }
@@ -282,6 +288,7 @@ namespace PcPower
             mark.Hello = Step == Hello; mark.Invalidate();
             foreach (var l in lines) l.Visible = Step == Test && !tested && !Moving;
             net.Visible = Moving;
+            duty.Visible = Step == Hello && !preparing;
             title.Top = (int)Math.Round((mark.Visible ? 230 : TitleTop) * scale); about.Top = (int)Math.Round((mark.Visible ? 290 : AboutTop) * scale);
             other.Text = "";
             var name = phones.Where(p => (p.Role == "home") == (Step == Home)).Select(p => p.Name).LastOrDefault();

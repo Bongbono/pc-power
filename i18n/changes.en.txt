@@ -1,3 +1,14 @@
+v1.0.1
+
+Changes
+· Setup now shows that it is installing.
+· The keys that connect your phones are locked on the PC, so a copied file does not work on another PC.
+· On your home network, on, off and status messages between the PC and phones are now encrypted.
+· The first screen shows a short liability notice.
+
+Fixes
+· WakeRidge no longer opens behind other windows after setup.
+
 v1.0.0
 
 New

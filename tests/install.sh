@@ -13,6 +13,9 @@ until_() { for i in $(seq 60); do eval "$1" && return 0; sleep .5; done; return 
 check() { if until_ "$2"; then echo "PASS $1"; else echo "FAIL $1"; R=1; import -display :83 -window root "$PRE/fail.png"; echo "  $PRE/fail.png"; fi; }
 key() { $W wine reg query "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\$1" 2>/dev/null | grep -q -e "$2"; }
 has() { python3 -c "import json,sys; c=json.load(open('$L/config.json')); sys.exit(not ($1))"; }
+# 열쇠는 잠겨 있으므로, 연결된 폰이 있는지는 찾기 답으로 본다.
+used() { python3 -c "import json,socket,sys; u=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); u.settimeout(3); u.sendto(b'PCPOWER?',('127.0.0.1',47110)); o=json.loads(u.recv(2048)); sys.exit(not ($1))"; }
+edit() { python3 -c "import json; p='$L/config.json'; c=json.load(open(p)); $1; json.dump(c,open(p,'w'))"; }
 count() { pgrep -fc '^C:.*PcPower' ; }
 
 click() { DISPLAY=:83 xdotool mousemove $1 $2 click 1; }
@@ -34,11 +37,18 @@ sleep 3; mkdir -p "$L"
 # 예전 버전은 설정 폴더에 깔려 있다. 그 자리에서 업데이트한다.
 cp "$OLD" "$L/PcPower.exe"; echo '{"Name":"거실","FirewallAsked":true,"TrayTold":true,"Phones":[{"Id":"d1","Key":"11","Name":"내 폰","Role":"carry","Phone":"p1"}]}' > "$L/config.json"
 go "$WL"; until_ "ask version | grep -q version"; go 'C:\dl\PcPower-Setup-v9.9.9 (1).exe'
-check "이전 버전 위에 설치하면 그 자리에서 폰 연결이 남고 안내가 안 나옴" "ask version | grep -q 'Local.*PcPower.*PcPower.exe' && [ ! -e '$P' ] && has \"c['Name']=='거실' and c['Guided'] and len(c['Phones'])==1\""
+check "이전 버전 위에 설치하면 그 자리에서 폰 연결이 남고 안내가 안 나옴" "ask version | grep -q 'Local.*PcPower.*PcPower.exe' && [ ! -e '$P' ] && has \"c['Name']=='거실' and c['Guided'] and 'Sealed' in c and 'Phones' not in c and 'Room' not in c\" && used \"o['used']\""
 go 'C:\usb\PcPower.exe'; sleep 6; check "설치한 것이 켜져 있으면 포터블은 그 창을 열기만 함" "[ \$(count) = 1 ] && ask version | grep -q AppData"
 ask quit >/dev/null; until_ "[ \$(count) = 0 ]"; go 'C:\usb\PcPower.exe'
 check "포터블은 있던 자리에서 켜짐" "ask version | grep -q usb"
-go 'C:\dl\PcPower-Setup-v9.9.9 (1).exe'; check "포터블에서 설치 버전으로 바뀜" "ask version | grep -q AppData && [ \$(count) = 1 ] && has \"len(c['Phones'])==1\""
+go 'C:\dl\PcPower-Setup-v9.9.9 (1).exe'; check "포터블에서 설치 버전으로 바뀜" "ask version | grep -q AppData && [ \$(count) = 1 ] && used \"o['used']\""
 go "$WL" --uninstall; sleep 7; DISPLAY=:83 xdotool mousemove 525 505 click 1; sleep 10; DISPLAY=:83 xdotool mousemove 666 462 click 1
-check "제거하면 프로그램만 없어지고 폰 연결은 남음" "[ ! -f '$L/PcPower.exe' ] && [ ! -f '$LNK' ] && ! key 'Uninstall\\PcPower' DisplayVersion && has \"len(c['Phones'])==1\""
+check "제거하면 프로그램만 없어지고 폰 연결은 남음" "[ ! -f '$L/PcPower.exe' ] && [ ! -f '$LNK' ] && ! key 'Uninstall\\PcPower' DisplayVersion && has \"'Sealed' in c\""
+# 잠긴 설정을 모르는 v1.0.0을 켰다가 돌아와도 폰 연결이 남고, 다른 PC에서 가져온 설정이면 새 PC로 시작한다.
+ID=$(python3 -c "import json; print(json.load(open('$L/config.json'))['PcId'])"); mkdir -p "$PRE/w/drive_c/old"; cp "$OLD" "$PRE/w/drive_c/old/PcPower.exe"; touch "$PRE/w/drive_c/old/portable.txt"
+go 'C:\old\PcPower.exe'; check "v1.0.0은 잠긴 폰 연결을 읽지 못함" "used \"not o['used'] and o['id']=='$ID'\""; edit "c['Mode']='sleep'"; ask quit >/dev/null; until_ "[ \$(count) = 0 ]"; edit "c.pop('Sealed',0)"
+go 'C:\usb\PcPower.exe'; check "v1.0.0을 쓰다 돌아오면 폰 연결을 되찾음" "used \"o['used'] and o['id']=='$ID'\" && has \"'Sealed' in c\""; ask quit >/dev/null; until_ "[ \$(count) = 0 ]"
+cp "$L/config.json" "$PRE/good.json"; edit "c['Sealed']='AAAA'"; go 'C:\usb\PcPower.exe'; check "열쇠를 열지 못하면 같은 PC로 남고 폰만 다시 연결" "used \"not o['used'] and o['id']=='$ID'\""; ask quit >/dev/null; until_ "[ \$(count) = 0 ]"
+cp "$PRE/good.json" "$L/config.json"; edit "c['Sealed']='AAAA'; c['Machine']='OTHER'; c['Agreed']=False"; go 'C:\usb\PcPower.exe'
+check "다른 PC에서 가져온 설정이면 새 PC로 시작" "has \"c['PcId']!='$ID' and 'Sealed' in c and not c['Guided']\""
 $W wineserver -k; kill $XV; [ $R = 0 ] && rm -rf "$PRE"; exit $R

@@ -327,7 +327,8 @@ class MainActivity : Activity() {
         val foot = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(28), 0, dp(28), dp(8))
             addView(text(28f, R.color.ink, true).apply { text = L("안녕하세요"); gravity = Gravity.CENTER; setTextColor(WHITE) })
-            addView(button(if (store.agreed) L("시작") else L("동의하고 시작"), true) { store.agreed = true; begin("find"); show() }, gap(24))
+            if (!store.agreed) addView(text(13f, R.color.ink).apply { text = duty(); gravity = Gravity.CENTER; setTextColor(SOFT) }, gap(14))
+            addView(button(if (store.agreed) L("시작") else L("동의하고 시작"), true) { store.agreed = true; begin("find"); show() }, gap(if (store.agreed) 24 else 18))
             if (!store.agreed) addView(button(L("개인정보 처리방침")) { privacy(false) }, gap(12))
         }
         val view = HomeView(this, LinearLayout(this).apply { setPadding(0, dp(48), 0, 0) }, View(this), foot)
@@ -593,12 +594,14 @@ class MainActivity : Activity() {
             .setMessage(if (latest) all.substringBefore("\n\nv") else all).setPositiveButton(L("확인"), null).show()
     }
 
+    private fun duty() = L("보안에 신경 썼지만 완벽하게 보장할 수는 없어요.\n쓰다가 생긴 손해는 법이 허용하는 범위에서 책임지지 않아요.")
+
     /** 개인정보 처리방침. asking이면 읽고 동의를 받는다. */
     private fun privacy(asking: Boolean) {
         // 문서의 제목 표시를 빼고 읽기 좋은 글로 바꾼다.
         val words = assets.open("privacy.${Words.now}.md").bufferedReader().readText().trim().lines().drop(2)
             .joinToString("\n") { if (it.startsWith("- ")) "• " + it.drop(2) else it.removePrefix("## ") }
-        AlertDialog.Builder(this).setTitle(if (asking) L("개인정보 처리방침에 동의해 주세요") else L("개인정보 처리방침")).setMessage(words)
+        AlertDialog.Builder(this).setTitle(if (asking) L("개인정보 처리방침에 동의해 주세요") else L("개인정보 처리방침")).setMessage(if (asking) duty() + "\n\n" + words else words)
             .setPositiveButton(if (asking) L("동의") else L("확인")) { _, _ -> if (asking) store.agreed = true }.show()
     }
 

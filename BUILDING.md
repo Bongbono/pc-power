@@ -5,7 +5,7 @@
 - `windows/` PC 프로그램 (.NET Framework 4.8, 실행 파일 하나). APK를 안에 넣어 QR로 나눠 줍니다.
 - `android/core/` 통신과 암호화, `android/app/` 화면과 집에 두는 폰의 서버, `android/tailnet/` 앱에 넣는 Tailscale
 - `i18n/` 번역(en.tsv)과 버전마다 바뀐 점(changes.*.txt). 두 프로그램이 함께 씁니다.
-- `shared/update-address.txt` 두 프로그램이 업데이트를 받을 저장소. 저장소 이름은 wakeridge로 바뀌었지만, 이미 깔린 프로그램은 옛 이름(pc-power)으로 찾고 GitHub가 이어 줍니다. 옛 이름으로 새 저장소를 만들면 업데이트가 끊깁니다.
+- `shared/update-address.txt` 두 프로그램이 업데이트를 받을 저장소. v1.0.0까지는 옛 이름(pc-power)으로 찾고 GitHub가 이어 줍니다. 옛 이름으로 새 저장소를 만들면 업데이트가 끊깁니다.
 - `shared/privacy.*.md` 개인정보 처리방침. 두 프로그램이 함께 보여 줍니다.
 - `design/` 아이콘 원본(icon.svg)과 PC 아이콘을 만드는 `icon.py`, 오픈소스 정보(`shared/licenses.txt`)를 만드는 `licenses.py`. 라이브러리를 바꾸면 `licenses.py`를 다시 돌립니다.
 - `android/app/widgets.py` 위젯의 배치, 그림, 움직임 XML을 만듭니다. 위젯 모양은 만들어진 XML이 아니라 이 파일에서 고칩니다.
@@ -13,7 +13,7 @@
 - `tests/` 검사
 - `release.sh` 배포 저장소에 올릴 파일과 서명한 목록 만들기
 
-설치 버전과 포터블은 같은 실행 파일입니다. 그대로 열면 설치할 곳을 묻고(기본은 `%LOCALAPPDATA%\Programs\WakeRidge`), 옆에 `portable.txt`가 있으면 그 자리에서 씁니다. 설정은 둘 다 `%LOCALAPPDATA%\PcPower`에 있습니다. 프로그램 이름을 바꿔도 이 폴더, `PcPower.exe`, 레지스트리의 `PcPower`는 바꾸지 않아야 기존 설치가 이어집니다. v1.0.0 전에는 설정 폴더에 설치했으므로, 거기 있으면 그 자리에서 업데이트합니다.
+설치 버전과 포터블은 같은 실행 파일입니다. 그대로 열면 설치할 곳을 묻고(기본은 `%LOCALAPPDATA%\Programs\WakeRidge`), 옆에 `portable.txt`가 있으면 그 자리에서 씁니다. 설정은 둘 다 `%LOCALAPPDATA%\PcPower`에 있습니다. v1.0.1부터 열쇠가 든 칸은 DPAPI로 잠급니다(`windows/Vault.cs`). 프로그램 이름을 바꿔도 이 폴더, `PcPower.exe`, 레지스트리의 `PcPower`는 바꾸지 않아야 기존 설치가 이어집니다. v1.0.0 전에는 설정 폴더에 설치했으므로, 거기 있으면 그 자리에서 업데이트합니다.
 
 ## 만드는 순서
 1. `android/tailnet/build.sh` (Go, gomobile, Android NDK)

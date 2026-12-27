@@ -205,37 +205,88 @@ namespace PcPower
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PcPower");
         static string FilePath => Path.Combine(Dir, "config.json");
 
+        /// 잠근 열쇠의 사본. v1.0.0은 잠긴 칸을 모르고 빈 목록으로 덮어쓰므로, 그 뒤에 이 버전을 다시 켜면 여기서 되찾는다.
+        static string KeysPath => FilePath + ".keys";
+        /// 열쇠를 열지 못해 폰 연결을 잃었으면 참. 창을 열 때 한 번 알린다.
+        [ScriptIgnore] public bool Lost;
+
         public static Config Load()
         {
             try
             {
                 if (File.Exists(FilePath))
                 {
-                    var c = new JavaScriptSerializer().Deserialize<Config>(File.ReadAllText(FilePath));
-                    if (c != null && c.PcId != null && c.Phones != null && c.Room != null && c.RelayAddresses != null && c.Name != null && c.Place != null && c.PlaceId != null && c.Ais != null && c.AiOrders != null && c.Peers != null && c.Errands != null && c.Gifts != null && Power.IsMode(c.Mode)) return c;
+                    var json = new JavaScriptSerializer();
+                    var all = json.Deserialize<Dictionary<string, object>>(File.ReadAllText(FilePath));
+                    bool locked = all.TryGetValue("Sealed", out var closed), lost = false;
+                    var keys = locked ? Vault.Open(closed as string) : !Vault.Off && Empty(all) && File.Exists(KeysPath) ? Vault.Open(File.ReadAllText(KeysPath)) : null;
+                    if (keys != null) foreach (var k in keys) all[k.Key] = k.Value;
+                    else if (locked)
+                    {
+                        Keep();
+                        // 다른 PC에서 복사해 온 설정이면 새 PC로 시작한다. 같은 번호의 PC가 둘이면 폰이 헷갈린다.
+                        if (!all.TryGetValue("Machine", out var machine) || machine as string != Environment.MachineName) throw new InvalidOperationException("다른 PC의 설정");
+                        foreach (var k in new[] { "RelayPhone", "RelayAddresses", "Ais", "AiUrl", "AiOrders" }) all.Remove(k);
+                        lost = true;
+                    }
+                    var c = json.Deserialize<Config>(json.Serialize(all));
+                    if (c != null && c.PcId != null && c.Phones != null && c.Room != null && c.RelayAddresses != null && c.Name != null && c.Place != null && c.PlaceId != null && c.Ais != null && c.AiOrders != null && c.Peers != null && c.Errands != null && c.Gifts != null && Power.IsMode(c.Mode))
+                    {
+                        c.Lost = lost;
+                        if (!locked || lost) c.Save(); // v1.0.0까지는 잠그지 않았다.
+                        return c;
+                    }
                 }
             }
             catch (Exception e)
             {
-                // 읽지 못한 설정은 덮어쓰지 않고 남겨 둔다.
                 Util.Log("설정을 읽지 못함: " + e.Message);
-                try { File.Copy(FilePath, FilePath + ".broken", true); } catch (IOException) { }
+                Keep();
             }
             var fresh = new Config();
             fresh.Save();
             return fresh;
         }
 
+        static bool Empty(Dictionary<string, object> all) => !all.TryGetValue("Phones", out var p) || p is System.Collections.ICollection c && c.Count == 0;
+
+        /// 읽지 못한 설정은 덮어쓰지 않고 남겨 둔다.
+        static void Keep() { try { File.Copy(FilePath, FilePath + ".broken", true); } catch (IOException) { } }
+
+        /// 마지막으로 잠근 내용과 그것을 잠근 글. 열쇠가 그대로면 다시 잠그지 않는다.
+        string opened, closed;
+
         public void Save()
         {
             lock (Gate)
             {
                 Directory.CreateDirectory(Dir);
-                var tmp = FilePath + ".tmp";
-                File.WriteAllText(tmp, new JavaScriptSerializer().Serialize(this));
-                if (File.Exists(FilePath)) File.Replace(tmp, FilePath, null);
-                else File.Move(tmp, FilePath);
+                var json = new JavaScriptSerializer();
+                var text = json.Serialize(this);
+                bool changed = false;
+                if (!Vault.Off)
+                {
+                    var all = json.Deserialize<Dictionary<string, object>>(text);
+                    var keys = json.Serialize(Vault.Parts.ToDictionary(k => k, k => all[k]));
+                    if (closed == null || keys != opened) { closed = Vault.Close(keys); opened = keys; changed = closed != null; }
+                    if (closed != null)
+                    {
+                        foreach (var k in Vault.Parts) all.Remove(k);
+                        all["Sealed"] = closed; all["Machine"] = Environment.MachineName;
+                        text = json.Serialize(all);
+                    }
+                }
+                Write(FilePath, text);
+                if (changed) Write(KeysPath, closed);
             }
+        }
+
+        static void Write(string path, string text)
+        {
+            var tmp = path + ".tmp";
+            File.WriteAllText(tmp, text);
+            if (File.Exists(path)) File.Replace(tmp, path, null);
+            else File.Move(tmp, path);
         }
 
         /// 이 자리의 프로그램을 방화벽에서 허용할지 물어봤으면 참. v0.1.4까지는 설치한 자리만 있어서 자리를 적지 않았다.

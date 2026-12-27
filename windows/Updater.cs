@@ -29,6 +29,7 @@ namespace PcPower
         static readonly object gate = new object();
         static bool Testing => Environment.GetEnvironmentVariable("PCPOWER_DIR") != null;
         static string Folder => Path.Combine(Config.Dir, "update");
+        static string SavedConfig => Path.Combine(Folder, "config.json");
         static string BadFile => Path.Combine(Folder, "bad.txt");
         static string Downloaded(string version) => Path.Combine(Folder, "PcPower-" + version + ".exe");
 
@@ -73,6 +74,8 @@ namespace PcPower
             {
                 Recall();
                 Thread.Sleep(Testing ? 1000 : 20000);
+                // 이전 버전이 되돌릴 때를 위해 남긴 설정. v1.0.0은 열쇠를 잠그지 않고 적었다. 이만큼 켜져 있었으면 되돌리지 않는다.
+                try { File.Delete(SavedConfig); } catch (IOException) { } catch (UnauthorizedAccessException) { }
                 // PC가 꺼져 있거나 자는 동안 때가 지났으면, 켜진 뒤 곧 확인한다.
                 long again = 0;
                 while (true)
@@ -218,7 +221,7 @@ namespace PcPower
         /// 창과 서버를 닫은 뒤에 부른다. 새 버전이 제대로 켜지는지 지켜보고, 아니면 이전 버전과 설정으로 되돌린다.
         public static void Swap(string exe, string version, bool hidden)
         {
-            string from = Downloaded(version), old = exe + ".old", config = Path.Combine(Config.Dir, "config.json"), saved = Path.Combine(Folder, "config.json");
+            string from = Downloaded(version), old = exe + ".old", config = Path.Combine(Config.Dir, "config.json"), saved = SavedConfig;
             Process next = null;
             bool changed = false;
             try
@@ -233,7 +236,7 @@ namespace PcPower
                 using (new FileStream(exe, FileMode.Open, FileAccess.Read, FileShare.Read))
                 {
                     if (!Good(exe, list["windows"])) throw new CryptographicException("옮긴 파일이 바뀜");
-                    next = Process.Start(exe, "--updated" + (hidden ? " --hidden" : ""));
+                    next = Front.Start(exe, "--updated" + (hidden ? " --hidden" : ""));
                 }
                 File.Delete(from);
                 for (int i = 0; i < 80 && !next.HasExited; i++)

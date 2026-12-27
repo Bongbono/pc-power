@@ -68,6 +68,22 @@ class CoreTest {
         }
     }
 
+    /** v1.0.1부터의 PC에는 잠가서 보낸다. 잠글 줄 모르는 v1.0.0에만, 그 PC가 서명해서 모른다고 할 때 그대로 보낸다. */
+    @Test fun nobodyNearbySeesWhatIsAsked() {
+        val seen = java.util.Collections.synchronizedList(ArrayList<String>()); var sign: String? = K; var old = false
+        fake({ m -> seen += m.first[1] + " " + m.body
+            if (old && m.first[1] == "/sealed") Triple(404, """{"error":"not_found"}""", sign)
+            else if (m.first[1] != "/sealed") Triple(200, """{"ok":true}""", sign)
+            else { val k = Crypto.hmac(K, "lan"); val n = m.header("x-nonce")!!; val o = JSONObject(Crypto.open(k, "to-pc\n$n", java.util.Base64.getDecoder().decode(m.body))!!); assertEquals("/do/sleep", o.getString("path"))
+                Triple(200, java.util.Base64.getEncoder().encodeToString(Crypto.seal(k, "to-phone\n$n", """{"ok":true}""")), sign) } }) { port ->
+            val pc = Link("127.0.0.1", port, "d", K, "i", "n", emptyList(), K, version = "1.0.1", signs = true)
+            assertTrue(pc.seals); assertTrue(pc.copy(version = "1.2.0").seals); assertFalse(pc.copy(version = "1.0.0").seals); assertFalse(pc.copy(version = "").seals); assertFalse(pc.copy(version = "0.3.0").seals)
+            assertTrue(client.call(pc, "POST", "/do/sleep").getBoolean("ok")); assertEquals(1, seen.size); assertFalse("sleep" in seen[0]); seen.clear()
+            old = true; assertTrue(client.call(pc, "POST", "/do/sleep").getBoolean("ok")); assertEquals(listOf("/sealed", "/do/sleep"), seen.map { it.substringBefore(' ') }); seen.clear()
+            sign = null; assertThrows(java.io.IOException::class.java) { client.call(pc, "POST", "/do/sleep") }; assertEquals("서명이 없으면 잠그지 않은 요청을 보내지 않는다", listOf("/sealed"), seen.map { it.substringBefore(' ') })
+        }
+    }
+
     /** 열쇠를 모르는 기기가 PC인 척 답해도 저장한 것이 바뀌지 않는다. */
     @Test fun forgedAnswersChangeNothing() {
         val status = JSONObject().put("macs", org.json.JSONArray()).put("room", "x").put("relays", org.json.JSONArray(listOf("https://evil"))).put("relayProblem", "").put("role", "home").put("app", "0.3.0")
@@ -183,6 +199,7 @@ class CoreTest {
         fun await(req: Waiting): Link { repeat(60) { req.result()?.let { return it }; Thread.sleep(200) }; error("허용되지 않음") }
         click("allow"); var mine = await(request)
         assertEquals("expired", refusal { request.result() })
+        if (System.getenv("SEALS") == "1") assertTrue("새 PC와는 처음부터 잠가서 주고받는다", mine.seals)
 
         var myName = Named("메인 폰")
         val inside = Remote(client, lan, false, { mine }, { e -> mine = e(mine) }, { myName }, { myName = it })

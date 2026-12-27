@@ -100,7 +100,7 @@ static class Looks
         for (int i = 1; i < 4; i++) { var d = (Form)Make("AiConnectDialog", font, icon, "https://pc-power-relay.tail1234.ts.net/mcp"); Call(d, "Pick", i); Look(d, "ai-connect-" + i); }
         Look((Form)Make("NoticesDialog", font, icon), "notices");
         Look((Form)Make("PrivacyDialog", font, icon, true), "privacy-ask"); Look((Form)Make("PrivacyDialog", font, icon, false), "privacy");
-        Look((Form)Make("PlaceDialog", font, icon, @"C:\Users\아주긴사용자이름\AppData\Local\Programs\WakeRidge"), "place");
+        Look((Form)Make("SetupDialog", font, icon, @"C:\Users\아주긴사용자이름\AppData\Local\Programs\WakeRidge", null), "place"); { var d = (Form)Make("SetupDialog", font, icon, @"C:\x", null); Call(d, "Swap", true); Look(d, "installing"); Call(d, "Swap", false); }
         Look((Form)Make("NamesDialog", font, icon, config), "names");
 
         app.GetType("PcPower.Updater").GetField("note", All).SetValue(null, "새 버전이 준비됐어요.");

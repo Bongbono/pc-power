@@ -29,7 +29,7 @@ class ScreensTest {
     private val store by lazy { Store(RuntimeEnvironment.getApplication()) }
     private val link = Link("192.168.0.10", 47110, "d", "00".repeat(32), "pc", "거실 PC", listOf("02fc00000001"), "11".repeat(32), "서랍 폰", listOf("http://127.0.0.1:1"), relayId = "h")
 
-    @Before fun clean() { store.links.forEach { store.remove(it.id) }; store.role = null; store.relay = false; store.paused = false; store.language = "auto"; store.fresh = emptySet(); store.seen = "1.0.0"; store.agreed = true; store.last = null; store.theme = "auto"; store.ai = null; store.expiry = -1; store.expiryLater = false; store.loggedIn = false; Ais.forget(); relay(RelayService.State.STARTING) }
+    @Before fun clean() { store.links.forEach { store.remove(it.id) }; store.role = null; store.relay = false; store.paused = false; store.language = "auto"; store.fresh = emptySet(); store.seen = "1.0.1"; store.agreed = true; store.last = null; store.theme = "auto"; store.ai = null; store.expiry = -1; store.expiryLater = false; store.loggedIn = false; Ais.forget(); relay(RelayService.State.STARTING) }
 
     private fun relay(state: RelayService.State, detail: String = "", since: Long = 0) {
         RelayService::class.java.getDeclaredField("status").run { isAccessible = true; set(null, state to detail) }
@@ -526,11 +526,11 @@ class ScreensTest {
         store.role = Role.CARRY; store.add(link); store.seen = "0.1.1"
         fun told(): String? { org.robolectric.shadows.ShadowAlertDialog.reset(); shoot("x"); return org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()?.let { org.robolectric.Shadows.shadowOf(it).message.toString() } }
         val t = told()!!
-        assertTrue(t, t.startsWith("v1.0.0") && "v0.3.0" !in t); assertNull(told())
+        assertTrue(t, t.startsWith("v1.0.1") && "v1.0.0" !in t); assertNull(told())
     }
 
     @Test fun newerVersionIsFound() {
-        store.add(link.copy(version = "1.0.1")); assertEquals(1, Net.older(RuntimeEnvironment.getApplication(), store).size)
+        store.add(link.copy(version = "1.0.2")); assertEquals(1, Net.older(RuntimeEnvironment.getApplication(), store).size)
         store.edit("pc") { it.copy(version = "0.1.10") }; assertEquals(0, Net.older(RuntimeEnvironment.getApplication(), store).size)
         store.edit("pc") { it.copy(version = "0.1.1") }; assertEquals(0, Net.older(RuntimeEnvironment.getApplication(), store).size)
     }

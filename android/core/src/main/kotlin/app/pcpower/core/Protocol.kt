@@ -73,6 +73,9 @@ data class Link(
     /** 서명 없는 답은 믿지 않아야 하면 참. v1.0.0부터의 PC는 답에 서명한다. */
     val strict get() = signs || (version.substringBefore('.').toIntOrNull() ?: 0) >= 1
 
+    /** 바로 주고받는 글을 잠글 줄 아는 PC면 참. v1.0.1부터. 서명을 확인한 답에서 안 버전일 때만 믿는다. */
+    val seals get() = strict && version.split('.').map { it.toIntOrNull() ?: 0 }.let { v -> v.size == 3 && (v[0] > 1 || v[0] == 1 && (v[1] > 0 || v[2] > 0)) }
+
     fun toJson(): String = JSONObject()
         .put("host", host).put("port", port).put("device", device).put("key", key)
         .put("id", id).put("name", name).put("macs", JSONArray(macs)).put("room", room)
@@ -230,7 +233,7 @@ class Client(private val sockets: SocketFactory, private val timeoutMs: Int, pri
             val head = StringBuilder("$method $path HTTP/1.1\r\nHost: $host\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n")
             headers.forEach { (k, v) -> head.append("$k: $v\r\n") }
             s.getOutputStream().apply { write(head.append("\r\n").toString().toByteArray() + bytes); flush() }
-            val m = Message.read(s.getInputStream()) ?: throw java.io.IOException("연결에 문제가 있어요")
+            val m = Message.read(s.getInputStream(), 131072) ?: throw java.io.IOException("연결에 문제가 있어요")
             return m to (m.first.getOrNull(1)?.toIntOrNull() ?: 0)
         }
     }
@@ -273,7 +276,7 @@ class Client(private val sockets: SocketFactory, private val timeoutMs: Int, pri
                 // 숫자를 만들 때 약속한 그 열쇠이고, 고른 그 PC여야 한다. 나머지는 그 열쇠로 한 서명이 지킨다.
                 if (secret.length != 128 || o.getString("id") != pc.id || !Crypto.same(Crypto.hash("${secret.take(64)}|$device|${pc.id}"), promise)
                     || !Crypto.same(r.first.header("x-answer").orEmpty(), Crypto.signAnswer(secret.take(64), request, 200, Crypto.hash(r.first.body)))) throw java.io.IOException("연결에 문제가 있어요")
-                return Link(pc.host, pc.port, device, secret.take(64), pc.id, o.getString("name"), o.getJSONArray("macs").strings(), secret.drop(64), signs = true)
+                return Link(pc.host, pc.port, device, secret.take(64), pc.id, o.getString("name"), o.getJSONArray("macs").strings(), secret.drop(64), version = o.optString("app"), signs = true)
             } catch (e: GeneralSecurityException) { throw java.io.IOException("연결에 문제가 있어요") } catch (e: JSONException) { throw java.io.IOException("연결에 문제가 있어요") } catch (e: NumberFormatException) { throw java.io.IOException("연결에 문제가 있어요") }
         }
     }
@@ -321,29 +324,43 @@ class Client(private val sockets: SocketFactory, private val timeoutMs: Int, pri
     /**
      * 서명한 요청. 두 기기의 시계가 다르면 상대의 시계에 맞춰 한 번 더 보낸다.
      * PC의 답에도 서명이 있어야 믿는다. 없으면 같은 네트워크의 다른 기기가 PC인 척할 수 있다. 서명한 답을 받으면 onSigned를 부른다.
+     * v1.0.1부터의 PC에는 요청과 답을 잠가서 보낸다. 같은 와이파이에서 엿보는 기기는 무엇을 했는지 알 수 없다.
      */
     fun call(link: Link, method: String, path: String, body: String = "", onSigned: () -> Unit = {}, onNonce: (String) -> Unit = {}): JSONObject {
-        var offset = 0L
-        repeat(2) { attempt ->
-            val time = (System.currentTimeMillis() + offset).toString()
+        var offset = 0L; var lock = if (link.seals) Crypto.hmac(link.key, "lan") else null; var attempt = 0
+        while (true) {
+            val time = (System.currentTimeMillis() + offset).toString(); val key = lock
             val nonce = Crypto.randomHex(12).also(onNonce)
-            val (m, status) = send(link.host, link.port, method, path, mapOf(
+            val more = mapOf("X-Version" to version) + about()
+            val how = if (key == null) method else "POST"; val where = if (key == null) path else SEALED
+            val text = if (key == null) body else java.util.Base64.getEncoder().encodeToString(Crypto.seal(key, "to-pc\n$nonce",
+                JSONObject().put("method", method).put("path", path).put("body", body).put("about", JSONObject(more)).toString()))
+            val (m, status) = send(link.host, link.port, how, where, mapOf(
                 "X-Device" to link.device, "X-Time" to time, "X-Nonce" to nonce,
-                "X-Version" to version, "X-Sign" to Crypto.sign(link.key, method, path, time, nonce, body)) + about(), body)
-            val o = json(m.body); val error = o.optString("error")
+                "X-Sign" to Crypto.sign(link.key, how, where, time, nonce, text)) + if (key == null) more else emptyMap(), text)
+            // 요청을 풀어 보기 전에 거절한 답은 잠겨 있지 않다. 어느 쪽이든 서명은 아래에서 확인한다.
+            val open = key == null || m.body.startsWith("{")
+            val o = json(if (open) m.body else unseal(key!!, nonce, m.body)); val error = o.optString("error")
             val signed = m.header("x-answer")?.let { Crypto.same(it, Crypto.signAnswer(link.key, nonce, status, Crypto.hash(m.body))) }
             // 연결을 끊은 PC는 우리 열쇠를 모르므로 서명 없이 거절한다. 그 말은 화면에 알리기만 하고, 저장한 것을 바꾸는 데 쓰지 않는다.
             if (signed == false || signed == null && link.strict) throw if (status == 401 && error != "clock") Refused(error, sure = false) else java.io.IOException("연결에 문제가 있어요")
             if (signed == true) onSigned()
+            // 그 사이 PC가 잠글 줄 모르는 v1.0.0으로 돌아갔다. 서명한 답이라 다른 기기가 꾸밀 수 없다.
+            if (key != null && open && status == 404 && signed == true) { lock = null; continue }
             if (status == 200) return o
             val now = if (signed == true) o.optLong("now") else m.header("x-now")?.toLongOrNull() ?: 0
-            if (error != "clock" || now == 0L || attempt == 1) throw Refused(error, sure = signed == true)
+            if (error != "clock" || now == 0L || attempt++ == 1) throw Refused(error, sure = signed == true)
             offset = now - System.currentTimeMillis()
         }
-        error("도달하지 않음")
+    }
+
+    private fun unseal(key: ByteArray, nonce: String, body: String): String {
+        val raw = try { java.util.Base64.getDecoder().decode(body) } catch (e: IllegalArgumentException) { null }
+        return raw?.let { Crypto.open(key, "to-phone\n$nonce", it) }?.takeUnless(Message::deep) ?: throw java.io.IOException("연결에 문제가 있어요")
     }
 
     companion object {
+        private const val SEALED = "/sealed"
         private const val MAX_FILE = 200_000_000L
         /** 두 화면에 보이는 네 자리 숫자 */
         internal fun number(lock: String, salt: String, promise: String) = "%04d".format(java.util.Locale.ROOT, Crypto.hash("$lock|$salt|$promise").take(8).toLong(16) % 10000)

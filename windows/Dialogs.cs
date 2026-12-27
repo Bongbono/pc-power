@@ -300,7 +300,7 @@ namespace PcPower
     {
         public bool Agreed;
 
-        public PrivacyDialog(Font font, Icon icon, bool asking) : base(font, icon, asking ? L("개인정보 처리방침에 동의해 주세요") : L("개인정보 처리방침"), Read())
+        public PrivacyDialog(Font font, Icon icon, bool asking) : base(font, icon, asking ? L("개인정보 처리방침에 동의해 주세요") : L("개인정보 처리방침"), (asking ? Guide.Duty + "\n\n" : "") + Read())
         {
             if (!asking) return;
             Done.Text = L("동의");

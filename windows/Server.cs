@@ -70,8 +70,8 @@ namespace PcPower
         public bool Started => tcp != null;
 
         /// 요청을 보낸 상대. 요청의 서명이 맞았으면 Key와 Nonce가 있고, 답에도 서명한다.
-        /// 서명이 없으면 같은 네트워크의 다른 기기가 이 PC인 척 답할 수 있다.
-        class Caller { public NetworkStream To; public string Key, Nonce; }
+        /// 서명이 없으면 같은 네트워크의 다른 기기가 이 PC인 척 답할 수 있다. 요청이 잠겨서 왔으면 Lock이 있고, 답도 그 열쇠로 잠근다.
+        class Caller { public NetworkStream To; public string Key, Nonce; public byte[] Lock; }
         internal static string AnswerText(string nonce, int code, byte[] body) => "answer\n" + nonce + "\n" + code + "\n" + Util.Hash(body);
 
         /// 휴대폰이 보낸 연결 요청. PC 화면에서 허용해야 열쇠를 준다.
@@ -339,6 +339,7 @@ namespace PcPower
                 var peer = config.Guest(req.Header("x-device").Substring(5));
                 string no = null;
                 if (peer == null || !Signed(s, req, peer.Key, out no)) { Refuse(s, no ?? "not_paired"); return; }
+                if (!Unlock(s, req)) { Reply(s, 400, new { error = "bad_request" }); return; }
                 if (req.Path == "/peer/status" && req.Method == "GET") PeerStatus(c, s, peer);
                 else if (req.Method == "POST" && req.Path.StartsWith("/peer/")) FromPeer(c, s, peer, req.Path.Substring(5), req.Body);
                 else Reply(s, 404, new { error = "not_found" });
@@ -346,6 +347,7 @@ namespace PcPower
             }
             var phone = Verify(s, req, out var why);
             if (phone == null) { Refuse(s, why); return; }
+            if (!Unlock(s, req)) { Reply(s, 400, new { error = "bad_request" }); return; }
 
             lastSeen[phone.Id] = NowMs();
             lastAddress[phone.Id] = remote;
@@ -727,7 +729,7 @@ namespace PcPower
                 secret = Util.Hex(rsa.Encrypt(Util.Unhex(r.Allowed.Key + config.Room), true));
             }
             s.Key = r.Key; s.Nonce = r.Id;
-            Reply(s, 200, new { ok = true, waiting = false, device = r.Allowed.Id, secret, id = config.PcId, name = config.Name, macs = Macs(c) });
+            Reply(s, 200, new { ok = true, waiting = false, device = r.Allowed.Id, secret, id = config.PcId, name = config.Name, macs = Macs(c), app = Program.Version });
         }
 
         PairedPhone Verify(Caller s, Request r, out string why)
@@ -764,6 +766,31 @@ namespace PcPower
             return true;
         }
 
+        /// 폰이나 다른 PC와 바로 주고받는 글을 잠글 때 쓰는 열쇠와, 잠근 요청이 오는 주소
+        internal const string SealedPath = "/sealed";
+        internal static byte[] LanKey(string key) => Util.Unhex(Util.Hmac(key, "lan"));
+
+        /// 잠겨서 온 요청이면 풀어서 그 안의 요청으로 바꾼다. 같은 네트워크에서 엿보는 기기는 무엇을 했는지 알 수 없다.
+        /// 겉은 서명한 보통 요청이라, 이것을 모르는 v1.0.0은 서명한 "not_found"로 답하고 상대는 잠그지 않고 다시 보낸다.
+        static bool Unlock(Caller s, Request r)
+        {
+            if (r.Method != "POST" || r.Path != SealedPath) return true;
+            try
+            {
+                var key = LanKey(s.Key);
+                var text = PeerTalk.Gcm.Open(key, "to-pc\n" + s.Nonce, Convert.FromBase64String(r.Body));
+                if (text == null) return false;
+                var o = Read(text);
+                string path = o["path"] as string;
+                if (path == null || path == SealedPath || path == "/update.apk") return false; // 앱 파일은 커서 서명만 한다.
+                r.Method = (string)o["method"]; r.Path = path; r.Body = (string)o["body"];
+                foreach (var h in (Dictionary<string, object>)o["about"]) if (h.Value is string v) r.Tell(h.Key, v);
+                s.Lock = key;
+                return r.Method != null && r.Body != null;
+            }
+            catch (Exception e) when (e is FormatException || e is KeyNotFoundException || e is InvalidCastException) { return false; }
+        }
+
         /// 켜기 신호를 보낼 랜카드 주소. 지금 요청이 들어온 랜카드를 맨 앞에 둔다.
         static string[] Macs(TcpClient c)
         {
@@ -797,6 +824,7 @@ namespace PcPower
 
         static void Send(Caller s, int code, string type, byte[] body, string more = "")
         {
+            if (s.Lock != null) { type = "text/plain"; body = Encoding.ASCII.GetBytes(Convert.ToBase64String(PeerTalk.Gcm.Seal(s.Lock, "to-phone\n" + s.Nonce, Encoding.UTF8.GetString(body)))); }
             var h = Encoding.ASCII.GetBytes("HTTP/1.1 " + code + (code == 200 ? " OK" : " Error") + "\r\nContent-Type: " + type +
                 "\r\nX-Now: " + NowMs() + "\r\n" + more + (s.Key == null ? "" : "X-Answer: " + Util.Hmac(s.Key, AnswerText(s.Nonce, code, body)) + "\r\n") + "Content-Length: " + body.Length + "\r\nConnection: close\r\n\r\n");
             s.To.Write(h, 0, h.Length);
@@ -842,6 +870,7 @@ namespace PcPower
         {
             public string Method, Path, Body = "";
             readonly Dictionary<string, string> headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            public void Tell(string n, string v) => headers[n] = v;
             public string Header(string n) => headers.TryGetValue(n, out var v) ? v : null;
 
             public static Request Read(NetworkStream s)
@@ -867,7 +896,7 @@ namespace PcPower
                 }
                 int len = 0;
                 var cl = r.Header("content-length");
-                if (cl != null && (!int.TryParse(cl, out len) || len < 0 || len > 65536)) return null;
+                if (cl != null && (!int.TryParse(cl, out len) || len < 0 || len > 131072)) return null;
                 var body = new byte[len];
                 for (int got = 0; got < len;)
                 {

@@ -159,6 +159,7 @@ namespace PcPower
         void TellChanges()
         {
             if (!Visible || guide != null) return;
+            if (config.Lost) { config.Lost = false; Ask.Tell(this, L("저장된 폰 연결을 열지 못했어요.\n폰을 다시 연결해 주세요.")); }
             // 처리방침이 생기기 전부터 쓰던 사람에게 묻는다. 동의하지 않고 닫으면 다음에 다시 묻는다.
             if (!config.Agreed)
                 using (var d = new PrivacyDialog(Font, Icon, true)) { d.ShowDialog(this); if (d.Agreed) { config.Agreed = true; config.Save(); } }
@@ -243,7 +244,7 @@ namespace PcPower
         void End() { Close(); Application.Exit(); }
         /// 사용자가 창을 연다. 안내를 마치지 않고 닫았으면 인사부터 다시 보여 준다.
         void Open() { if (!Visible && guide != null && config.WakeTest == null) guide.Restart(); Reveal(); }
-        void Reveal() { Show(); WindowState = FormWindowState.Normal; Activate(); }
+        void Reveal() { Show(); WindowState = FormWindowState.Normal; Activate(); Front.Bring(Handle); }
 
         static void After(int ms, Action run)
         {

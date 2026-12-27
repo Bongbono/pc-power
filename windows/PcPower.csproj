@@ -6,7 +6,7 @@
     <Nullable>disable</Nullable>
     <AssemblyName>PcPower</AssemblyName>
     <RootNamespace>PcPower</RootNamespace>
-    <Version Condition="'$(Version)' == ''">1.0.0</Version>
+    <Version Condition="'$(Version)' == ''">1.0.1</Version>
     <Product>WakeRidge</Product>
     <AssemblyTitle>WakeRidge</AssemblyTitle>
     <ApplicationIcon>app.ico</ApplicationIcon>
@@ -19,6 +19,7 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <PackageReference Include="QRCoder" Version="1.6.0" />
     <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Security" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Drawing" />
     <EmbeddedResource Include="app.ico" LogicalName="app.ico" />
