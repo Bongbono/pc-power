@@ -9,6 +9,7 @@
 - `shared/privacy.*.md` 개인정보 처리방침. 두 프로그램이 함께 보여 줍니다.
 - `design/` 아이콘 원본(icon.svg)과 PC 아이콘을 만드는 `icon.py`, 오픈소스 정보(`shared/licenses.txt`)를 만드는 `licenses.py`. 라이브러리를 바꾸면 `licenses.py`를 다시 돌립니다.
 - `android/app/widgets.py` 위젯의 배치, 그림, 움직임 XML을 만듭니다. 위젯 모양은 만들어진 XML이 아니라 이 파일에서 고칩니다.
+- `site/` 설치 페이지 https://wakeridge.github.io 와 만드는 `make.py`. 고치면 wakeridge/wakeridge.github.io 저장소에 올립니다.
 - `tests/` 검사
 - `release.sh` 배포 저장소에 올릴 파일과 서명한 목록 만들기
 
