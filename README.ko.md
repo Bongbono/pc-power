@@ -182,6 +182,10 @@ PC 프로그램과 앱은 알아서 업데이트돼요.
 
 </details>
 
+## 문의
+
+문제가 있나요? [GitHub Issues](https://github.com/Bongbono/wakeridge/issues)에 남기거나 [bongbono.dev@gmail.com](mailto:bongbono.dev@gmail.com) 으로 알려 주세요. 보안 문제는 공개된 곳에 쓰지 말고 메일로 먼저 알려 주세요.
+
 ## 오픈소스
 
 WakeRidge는 무료 오픈소스 프로그램이에요. 소스 코드는 [GNU GPL v3](LICENSE)로 공개돼요. 누구나 코드를 보고, 고치고, 나눌 수 있어요. 고친 버전을 나눌 때는 그 소스도 같은 라이선스로 공개해야 해요. 직접 만드는 방법은 [BUILDING.md](BUILDING.md)(한국어)에 있어요.

@@ -182,6 +182,10 @@ Windows asks because the program is not code-signed yet. If you downloaded the f
 
 </details>
 
+## Questions and problems
+
+Something not working? Leave a message in [GitHub Issues](https://github.com/Bongbono/wakeridge/issues) or write to [bongbono.dev@gmail.com](mailto:bongbono.dev@gmail.com). If you find a security problem, please do not post it in public. Write to the email address first.
+
 ## Open source
 
 WakeRidge is free and open source. The source code is released under the [GNU GPL v3](LICENSE). Anyone can read, change and share it. If you share a changed version, you must also share its source under the same license. To build it yourself, see [BUILDING.md](BUILDING.md) (in Korean).
