@@ -180,7 +180,7 @@ Windows asks because the program is not code-signed yet. If you downloaded the f
 
 WakeRidge is free and open source. The source code is released under the [GNU GPL v3](LICENSE). Anyone can read, change and share it. If you share a changed version, you must also share its source under the same license. To build it yourself, see [BUILDING.md](BUILDING.md) (in Korean).
 
-**Disclaimer:** WakeRidge is free and provided as is, without warranty. To the extent permitted by law, the developer is not liable for any damage from using it. Save your work before you turn off a PC.
+**Disclaimer:** WakeRidge was built and reviewed with security in mind, but perfect security cannot be guaranteed. It is free and provided as is. To the extent permitted by law, the developer is not liable for any damage from using it, including hacking, malfunction or data loss. Save your work before you turn off a PC. For the exact terms, see sections 15 and 16 of the [license](LICENSE).
 
 Please also read the [privacy policy](shared/privacy.en.md).
 
