@@ -66,14 +66,20 @@ Choose a widget for one PC, or the large widget that shows every PC, one per row
 
 ## Download
 
-- **[Download Setup for Windows](https://github.com/Bongbono/wakeridge/releases/download/v1.0.0/WakeRidge-Setup-v1.0.0.exe)** (recommended)<br>Adds WakeRidge to the Start menu. No administrator account needed to install.
-- [Download Portable](https://github.com/Bongbono/wakeridge/releases/download/v1.0.0/WakeRidge-Portable-v1.0.0.zip)<br>Unzip it and open `WakeRidge.exe`. Keep `portable.txt` next to it.
-- [Download the Android app](https://github.com/Bongbono/wakeridge/releases/download/v1.0.0/WakeRidge-v1.0.0.apk)<br>You can start with the app. It shows you how to install WakeRidge on your PC and connect to it.
+- **[Download Setup for Windows](https://github.com/Bongbono/wakeridge/releases/download/v1.0.1/WakeRidge-Setup-v1.0.1.exe)** (recommended)<br>Adds WakeRidge to the Start menu. No administrator account needed to install.
+- [Download Portable](https://github.com/Bongbono/wakeridge/releases/download/v1.0.1/WakeRidge-Portable-v1.0.1.zip)<br>Unzip it and open `WakeRidge.exe`. Keep `portable.txt` next to it.
+- [Download the Android app](https://github.com/Bongbono/wakeridge/releases/download/v1.0.1/WakeRidge-v1.0.1.apk)<br>You can start with the app. It shows you how to install WakeRidge on your PC and connect to it.
 
 Both the PC program and the app update themselves.
 
 > [!NOTE]
 > The program is not code-signed yet, so Windows may show a warning when you open it. See [If something does not work](#if-something-does-not-work) for how to open it.
+
+## What's new in v1.0.1
+
+- Setup now shows that it is installing, and WakeRidge no longer opens behind other windows afterwards.
+- The keys that connect your phones are locked on the PC. A copied settings file does not work on another PC.
+- On your home network, on, off and status messages between the PC and your phones are now encrypted.
 
 ## How it works
 
@@ -179,6 +185,8 @@ Windows asks because the program is not code-signed yet. If you downloaded the f
 ## Open source
 
 WakeRidge is free and open source. The source code is released under the [GNU GPL v3](LICENSE). Anyone can read, change and share it. If you share a changed version, you must also share its source under the same license. To build it yourself, see [BUILDING.md](BUILDING.md) (in Korean).
+
+WakeRidge was made with the help of AI. A person decided what to build, and tried it out and refined it.
 
 **Disclaimer:** WakeRidge was built and reviewed with security in mind, but perfect security cannot be guaranteed. It is free and provided as is. To the extent permitted by law, the developer is not liable for any damage from using it, including hacking, malfunction or data loss. Save your work before you turn off a PC. For the exact terms, see sections 15 and 16 of the [license](LICENSE).
 

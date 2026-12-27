@@ -66,14 +66,20 @@ PC 하나만 놓는 위젯과, 모든 PC를 한 줄씩 보여 주는 큰 위젯�
 
 ## 내려받기
 
-- **[윈도우 설치 버전 받기](https://github.com/Bongbono/wakeridge/releases/download/v1.0.0/WakeRidge-Setup-v1.0.0.exe)** (추천)<br>시작 메뉴에 추가돼요. 관리자 계정이 없어도 설치할 수 있어요.
-- [포터블 버전 받기](https://github.com/Bongbono/wakeridge/releases/download/v1.0.0/WakeRidge-Portable-v1.0.0.zip)<br>압축을 풀고 `WakeRidge.exe`를 여세요. `portable.txt`는 같은 폴더에 그대로 두세요.
-- [안드로이드 앱 받기](https://github.com/Bongbono/wakeridge/releases/download/v1.0.0/WakeRidge-v1.0.0.apk)<br>앱부터 설치해도 돼요. PC에 설치하고 연결하는 방법을 앱이 차례로 알려 줘요.
+- **[윈도우 설치 버전 받기](https://github.com/Bongbono/wakeridge/releases/download/v1.0.1/WakeRidge-Setup-v1.0.1.exe)** (추천)<br>시작 메뉴에 추가돼요. 관리자 계정이 없어도 설치할 수 있어요.
+- [포터블 버전 받기](https://github.com/Bongbono/wakeridge/releases/download/v1.0.1/WakeRidge-Portable-v1.0.1.zip)<br>압축을 풀고 `WakeRidge.exe`를 여세요. `portable.txt`는 같은 폴더에 그대로 두세요.
+- [안드로이드 앱 받기](https://github.com/Bongbono/wakeridge/releases/download/v1.0.1/WakeRidge-v1.0.1.apk)<br>앱부터 설치해도 돼요. PC에 설치하고 연결하는 방법을 앱이 차례로 알려 줘요.
 
 PC 프로그램과 앱은 알아서 업데이트돼요.
 
 > [!NOTE]
 > 프로그램에 아직 코드 서명이 없어서, 처음 열 때 윈도우가 경고를 띄울 수 있어요. 여는 방법은 [잘 안될 때](#잘-안될-때)에 있어요.
+
+## v1.0.1에서 바뀐 점
+
+- 설치하는 동안 "설치하는 중" 화면이 나오고, 설치가 끝난 뒤 WakeRidge가 다른 창 뒤에 숨지 않아요.
+- PC에 저장된 폰 연결 열쇠를 잠가서, 설정 파일을 복사해 가도 다른 PC에서 쓸 수 없어요.
+- 집 안에서 PC와 폰이 주고받는 켜고 끄기와 상태를 암호로 잠가요.
 
 ## 작동 원리
 
@@ -179,6 +185,8 @@ PC 프로그램과 앱은 알아서 업데이트돼요.
 ## 오픈소스
 
 WakeRidge는 무료 오픈소스 프로그램이에요. 소스 코드는 [GNU GPL v3](LICENSE)로 공개돼요. 누구나 코드를 보고, 고치고, 나눌 수 있어요. 고친 버전을 나눌 때는 그 소스도 같은 라이선스로 공개해야 해요. 직접 만드는 방법은 [BUILDING.md](BUILDING.md)(한국어)에 있어요.
+
+WakeRidge는 AI를 이용해 만들었어요. 무엇을 만들지 정하고 실제로 써 보며 다듬는 일은 사람이 했어요.
 
 **책임의 한계:** 보안에 신경 써서 만들고 점검했지만, 완벽한 보안을 보장할 수는 없어요. WakeRidge는 무료로 있는 그대로 제공되고, 해킹, 고장, 자료 손실을 포함해 사용하다 생긴 어떤 손해도 법이 허용하는 범위에서 책임지지 않아요. PC를 끄기 전에는 작업을 저장해 주세요. 정확한 내용은 [라이선스](LICENSE)의 15조와 16조에 있어요.
 
