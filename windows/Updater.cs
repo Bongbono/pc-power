@@ -99,7 +99,7 @@ namespace PcPower
                 if (File.Exists(ListFile))
                 {
                     var list = Read(File.ReadAllBytes(ListFile));
-                    if (Newer(list) && Good(Downloaded(list["version"][0]), list["windows"])) { Ready = list["version"][0]; result = K("새 버전이 준비됐어요."); }
+                    if (Newer(list) && !Skip(list["version"][0]) && Good(Downloaded(list["version"][0]), list["windows"])) { Ready = list["version"][0]; result = K("새 버전이 준비됐어요."); }
                 }
             }
             catch (Exception e) { Util.Log("받아 둔 업데이트를 읽지 못함: " + e.Message); }
@@ -108,7 +108,7 @@ namespace PcPower
         static bool Newer(Dictionary<string, string[]> list) => Version.Parse(list["version"][0]) > Version.Parse(Program.Version);
 
         /// 새 버전이 있으면 받아 둔다. 확인하지 못했으면 거짓이고 이유는 Status에 있다.
-        public static bool Check()
+        public static bool Check(bool asked = false)
         {
             lock (gate)
             {
@@ -116,7 +116,7 @@ namespace PcPower
                 {
                     Interlocked.Exchange(ref checkedAt, 0);
                     Say(K("새 버전을 확인하고 있어요."));
-                    var result = Find();
+                    var result = Find(asked);
                     config.UpdateCheckedAt = Server.NowMs();
                     config.Save();
                     Interlocked.Exchange(ref checkedAt, config.UpdateCheckedAt);
@@ -132,7 +132,16 @@ namespace PcPower
             }
         }
 
-        static string Find()
+        /// 켜지지 않던 버전이면 "버전", 파일을 바꿔 넣지 못했으면 "버전 시각"을 적어 둔다. 뒤의 것은 하루 뒤나 사용자가 직접 확인할 때 다시 한다.
+        static bool Skip(string version, bool asked = false)
+        {
+            if (!File.Exists(BadFile)) return false;
+            var said = File.ReadAllText(BadFile).Split(' ');
+            if (said[0] != version || said.Length == 1) return said[0] == version;
+            return !asked && long.TryParse(said[1], out var at) && Math.Abs(Server.NowMs() - at) < 86400000;
+        }
+
+        static string Find(bool asked)
         {
             var file = Get("update.txt", 1 << 16);
             var list = Read(file);
@@ -141,7 +150,7 @@ namespace PcPower
             if (config.NewestSeen != "" && Version.Parse(version) < Version.Parse(config.NewestSeen)) throw new WebException("전에 본 것보다 옛 목록: " + version);
             config.NewestSeen = version;
             if (!Newer(list)) { Ready = null; return K("최신 버전이에요."); }
-            if (File.Exists(BadFile) && File.ReadAllText(BadFile) == version) return K("새 버전을 실행하지 못해 이전 버전으로 되돌렸어요.");
+            if (Skip(version, asked)) return File.ReadAllText(BadFile) == version ? K("새 버전을 실행하지 못해 이전 버전으로 되돌렸어요.") : K("이 폴더에 새 버전을 넣지 못했어요. 나중에 다시 해요.");
             var to = Downloaded(version);
             if (!Good(to, list["windows"]))
             {
@@ -223,7 +232,7 @@ namespace PcPower
         {
             string from = Downloaded(version), old = exe + ".old", config = Path.Combine(Config.Dir, "config.json"), saved = SavedConfig;
             Process next = null;
-            bool changed = false;
+            bool changed = false, ran = false;
             try
             {
                 // 받아 둔 사이에 바뀌었을 수 있으니, 실행할 그 파일을 다시 확인한다. 연 채로 두어 확인한 뒤에는 아무도 바꾸지 못하게 한다.
@@ -237,6 +246,7 @@ namespace PcPower
                 {
                     if (!Good(exe, list["windows"])) throw new CryptographicException("옮긴 파일이 바뀜");
                     next = Front.Start(exe, "--updated" + (hidden ? " --hidden" : ""));
+                    ran = true;
                 }
                 File.Delete(from);
                 for (int i = 0; i < 80 && !next.HasExited; i++)
@@ -251,7 +261,6 @@ namespace PcPower
 
             try { if (next != null && !next.HasExited) { next.Kill(); next.WaitForExit(5000); } } catch (InvalidOperationException) { }
             if (changed) { try { File.Delete(from); } catch (IOException) { } } // 다음에 확인할 때 다시 받는다.
-            else File.WriteAllText(BadFile, version);
             if (File.Exists(old))
             {
                 for (int i = 0; ; i++)
@@ -261,6 +270,8 @@ namespace PcPower
                 }
                 File.Copy(saved, config, true);
             }
+            // 폴더에 쓸 수 없는 것처럼 바꿔 넣지 못한 것이면 새 버전의 잘못이 아니다. 적어 두지 않으면 켜질 때마다 되풀이한다.
+            if (!changed) try { File.WriteAllText(BadFile, ran ? version : version + " " + Server.NowMs()); } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Util.Log("업데이트 실패를 적지 못함: " + e.Message); }
             Process.Start(exe, hidden ? "--hidden" : "");
         }
 

@@ -104,7 +104,10 @@ namespace PcPower
             if (config.SeenVersion == null && config.List().Length == 0) { config.SeenVersion = Program.Version; config.Save(); }
             if (updated && hidden) tray.ShowBalloonTip(5000, AppName, L("v{0}으로 업데이트했어요. 누르면 바뀐 점을 볼 수 있어요.", Program.Version), ToolTipIcon.Info);
             tray.BalloonTipClicked += (a, b) => Open();
-            idle.Tick += (a, b) => UpdateQuietly();
+            idle.Tick += (a, b) => { UpdateQuietly(); if (!Visible && (wake == null || Doubt)) LookAtWake(); };
+            // 창을 열지 않아도 폰에 이 PC의 정보와 랜선 상태를 알려 준다. 막 켜진 PC는 랜카드가 연결될 때까지 기다린다.
+            if (hidden) { wokeAt = Server.NowMs(); LookAtWake(); }
+            System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged += Network;
             idle.Start();
             Updater.Changed += () => { if (Updater.Ready != null && IsHandleCreated && !IsDisposed) BeginInvoke((Action)(() => { ShowUpdate(); UpdateQuietly(); })); };
             Updater.Start(config);
@@ -166,7 +169,7 @@ namespace PcPower
             if (config.SeenVersion == Program.Version || !Visible) return;
             config.SeenVersion = Program.Version;
             config.Save();
-            using (var d = new ChangesDialog(Font, Icon, true)) d.ShowDialog(this);
+            using (var d = new ChangesDialog(Font, Icon)) d.ShowDialog(this);
         }
 
         protected override void SetVisibleCore(bool value)
@@ -188,6 +191,7 @@ namespace PcPower
             tray.Visible = false;
             Power.Suspended -= Slept;
             Microsoft.Win32.SystemEvents.PowerModeChanged -= PowerMode;
+            System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged -= Network;
             Microsoft.Win32.SystemEvents.UserPreferenceChanged -= Preference;
             base.OnFormClosing(e);
         }
@@ -354,8 +358,12 @@ namespace PcPower
 
         /// 깨어난 시각과, 랜선이 빠진 것으로 보이기 시작한 시각. 꽂혀 있으면 0
         long wokeAt, lostAt;
-        void Woke() { wokeAt = Server.NowMs(); lookedAt = 0; Sync(); if (Visible) LookAtWake(); }
+        void Woke() { wokeAt = Server.NowMs(); lookedAt = 0; Sync(); LookAtWake(); }
+        /// 랜선을 꽂거나 뺐을 수 있다.
+        void Network(object sender, EventArgs e) { if (IsHandleCreated) try { BeginInvoke((Action)(() => { if (Server.NowMs() - lookedAt > 3000) lookedAt = 0; LookAtWake(); })); } catch (InvalidOperationException) { } }
         /// 깨어난 직후에는 랜카드가 다시 연결되느라 랜선이 빠진 것처럼 보인다. 그렇게 보이는 것이 이어질 때만 알린다.
+        /// 랜선이 없는 것 같지만 아직 폰에 알리지 않았다.
+        bool Doubt => lostAt != 0 && !server.NoCable;
         bool Unsure => lostAt != 0 && (Server.NowMs() - lostAt < 20000 || Server.NowMs() - wokeAt < 40000);
 
         bool awake;
@@ -614,13 +622,13 @@ namespace PcPower
 
         void LookAtWake()
         {
-            if (Server.NowMs() - lookedAt < (Unsure ? 4000 : 60000)) return;
+            if (Server.NowMs() - lookedAt < (Unsure || Doubt ? 4000 : 60000)) return;
             lookedAt = Server.NowMs();
             System.Threading.ThreadPool.QueueUserWorkItem(_ =>
             {
                 WakeState w = null;
                 try { w = WakeState.Read(); } catch (Exception x) { Util.Log("켜기 준비를 확인하지 못함: " + x.Message); }
-                try { BeginInvoke((Action)(() => { if (w != null) { wake = w; server.NoCable = w.Card == null || !w.Connected; lostAt = w.Card != null && w.Connected ? 0 : lostAt != 0 ? lostAt : Server.NowMs(); server.Facts = Ai.Facts(w); server.Stuck = WakeProblem() != null; } Sync(); })); } catch (InvalidOperationException) { } // 그 사이에 창을 닫았다.
+                try { BeginInvoke((Action)(() => { if (w != null) { wake = w; lostAt = w.Card != null && w.Connected ? 0 : lostAt != 0 ? lostAt : Server.NowMs(); if (lostAt == 0) server.NoCable = false; else if (Server.NowMs() - wokeAt >= 40000) server.NoCable = true; server.Facts = Ai.Facts(w); server.Stuck = WakeProblem() != null; } Sync(); })); } catch (InvalidOperationException) { } // 그 사이에 창을 닫았다.
             });
         }
 

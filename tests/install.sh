@@ -37,7 +37,7 @@ sleep 3; mkdir -p "$L"
 # 예전 버전은 설정 폴더에 깔려 있다. 그 자리에서 업데이트한다.
 cp "$OLD" "$L/PcPower.exe"; echo '{"Name":"거실","FirewallAsked":true,"TrayTold":true,"Phones":[{"Id":"d1","Key":"11","Name":"내 폰","Role":"carry","Phone":"p1"}]}' > "$L/config.json"
 go "$WL"; until_ "ask version | grep -q version"; go 'C:\dl\PcPower-Setup-v9.9.9 (1).exe'
-check "이전 버전 위에 설치하면 그 자리에서 폰 연결이 남고 안내가 안 나옴" "ask version | grep -q 'Local.*PcPower.*PcPower.exe' && [ ! -e '$P' ] && has \"c['Name']=='거실' and c['Guided'] and 'Sealed' in c and 'Phones' not in c and 'Room' not in c\" && used \"o['used']\""
+check "이전 버전 위에 설치하면 그 자리에서 폰 연결이 남고 안내가 안 나옴" "ask version | grep -q 'Local.*PcPower.*PcPower.exe' && [ ! -e '$P' ] && has \"c['Name']=='거실' and c['Guided'] and 'Sealed' in c and 'Phones' not in c and 'Room' not in c and 'HomePhone' not in c\" && used \"o['used']\""
 go 'C:\usb\PcPower.exe'; sleep 6; check "설치한 것이 켜져 있으면 포터블은 그 창을 열기만 함" "[ \$(count) = 1 ] && ask version | grep -q AppData"
 ask quit >/dev/null; until_ "[ \$(count) = 0 ]"; go 'C:\usb\PcPower.exe'
 check "포터블은 있던 자리에서 켜짐" "ask version | grep -q usb"

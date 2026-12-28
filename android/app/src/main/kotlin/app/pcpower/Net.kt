@@ -32,6 +32,18 @@ object Net {
     /** 이 폰의 와이파이 주소. 모르면 빈 글자 */
     private fun address(cm: ConnectivityManager, n: Network) = cm.getLinkProperties(n)?.linkAddresses.orEmpty().firstOrNull { it.address is Inet4Address }?.address?.hostAddress.orEmpty()
 
+    /** 지금 연결된 와이파이. 다른 와이파이로 바뀌면 값도 바뀐다. 없으면 null */
+    fun here(context: Context): Long? = wifi(context)?.second?.networkHandle
+
+    /** PC의 마지막 주소가 이 와이파이의 주소 범위에 들지 않으면 거짓. 알 수 없으면 참 */
+    fun near(context: Context, host: String): Boolean {
+        val (cm, n) = wifi(context) ?: return false
+        val mine = cm.getLinkProperties(n)?.linkAddresses.orEmpty().filter { it.address is Inet4Address }
+        val pc = host.split('.').mapNotNull { it.toIntOrNull() }.takeIf { it.size == 4 } ?: return true
+        return mine.isEmpty() || mine.any { a -> same(a.address.address, pc, a.prefixLength) }
+    }
+    internal fun same(a: ByteArray, b: List<Int>, bits: Int) = (0 until bits).all { i -> (a[i / 8].toInt() xor b[i / 8]) shr (7 - i % 8) and 1 == 0 }
+
     /** 배터리(%)와 충전 중인지. 알 수 없으면 null */
     fun battery(context: Context): Pair<Int, Boolean>? {
         val i = context.applicationContext.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return null

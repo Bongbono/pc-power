@@ -190,7 +190,6 @@ PC에 닿지 않아요	Cannot reach the PC
 최신 버전이에요.	You have the latest version.
 새 버전을 실행하지 못해 이전 버전으로 되돌렸어요.	The new version did not start, so the old one was restored.
 바뀐 점	What's new
-이번에 바뀐 점	What's new in this version
 v{0}으로 업데이트했어요. 누르면 바뀐 점을 볼 수 있어요.	Updated to v{0}. Click to see what's new.
 v{0} 업데이트	Update to v{0}
 처음 한 번만 하면 돼요. 다음 화면에서 이 앱의 설치를 허용해 주세요.	You only do this once. On the next screen, allow this app to install apps.
@@ -636,3 +635,16 @@ AI에서 처음부터 다시 해 주세요.	Start over in the AI.
 WakeRidge를 열고 있어요	Opening WakeRidge
 저장된 폰 연결을 열지 못했어요.\n폰을 다시 연결해 주세요.	The saved phone connections could not be opened.\nPlease connect your phones again.
 보안에 신경 썼지만 완벽하게 보장할 수는 없어요.\n쓰다가 생긴 손해는 법이 허용하는 범위에서 책임지지 않아요.	Built with security in mind, but it cannot be guaranteed to be perfect.\nTo the extent permitted by law, we are not liable for damage from using it.
+집에 두는 폰과 다시 이어야 해요	The home phone needs to reconnect
+집 와이파이에서, PC가 켜져 있을 때 이 앱을 한 번 열어 주세요.	Open this app once on your home Wi-Fi while the PC is on.
+이 폴더에 새 버전을 넣지 못했어요. 나중에 다시 해요.	Could not put the new version in this folder. WakeRidge will try again later.
+문의하기	Contact
+안 되는 점이나 바라는 점을 알려 주세요.	Tell us what is not working or what you would like.
+메일 보내기	Send email
+복사	Copy
+GitHub에 글 남기기	Post on GitHub
+누구나 볼 수 있어요. GitHub 계정이 필요해요.	Anyone can see it. You need a GitHub account.
+보안 문제는 메일로 알려 주세요.	Please report security problems by email.
+WakeRidge 문의	WakeRidge question
+메일 앱이 없어서 주소를 복사했어요.	No email app found, so the address was copied.
+메일 앱을 열지 못했어요. 주소를 복사해서 보내 주세요.	Could not open an email app. Copy the address and send your message there.

@@ -99,7 +99,7 @@ static class Looks
         Look((Form)Make("AiConnectDialog", font, icon, "https://pc-power-relay.tail1234.ts.net/mcp"), "ai-connect");
         for (int i = 1; i < 4; i++) { var d = (Form)Make("AiConnectDialog", font, icon, "https://pc-power-relay.tail1234.ts.net/mcp"); Call(d, "Pick", i); Look(d, "ai-connect-" + i); }
         Look((Form)Make("NoticesDialog", font, icon), "notices");
-        Look((Form)Make("PrivacyDialog", font, icon, true), "privacy-ask"); Look((Form)Make("PrivacyDialog", font, icon, false), "privacy");
+        Look((Form)Make("ContactDialog", font, icon), "contact"); Look((Form)Make("PrivacyDialog", font, icon, true), "privacy-ask"); Look((Form)Make("PrivacyDialog", font, icon, false), "privacy");
         Look((Form)Make("SetupDialog", font, icon, @"C:\Users\아주긴사용자이름\AppData\Local\Programs\WakeRidge", null), "place"); { var d = (Form)Make("SetupDialog", font, icon, @"C:\x", null); Call(d, "Swap", true); Look(d, "installing"); Call(d, "Swap", false); }
         Look((Form)Make("NamesDialog", font, icon, config), "names");
 
@@ -109,8 +109,7 @@ static class Looks
         Look((Form)Make("Ask", t("빠른 시작을 끌까요?\n\nPC가 조금 천천히 켜지지만, 폰으로는 더 잘 켜져요."), t("빠른 시작 끄기"), t("취소")), "ask");
 
         Look((Form)Make("ApplyingDialog", font, icon), "applying");
-        Look((Form)Make("ChangesDialog", font, icon, true), "changes");
-        Look((Form)Make("ChangesDialog", font, icon, false), "changes-all");
+        Look((Form)Make("ChangesDialog", font, icon), "changes");
         for (int i = 0; i < 5; i++) Phone(config, "carry", "폰 " + i);
         Look((Form)Make("NamesDialog", font, icon, config), "names-many");
         app.GetType("PcPower.Updater").GetField("Ready", All).SetValue(null, "0.10.12");

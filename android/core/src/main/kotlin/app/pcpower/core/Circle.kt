@@ -60,7 +60,7 @@ class Circle(
         val all = links()
         val now = HashMap<String, String>()
         fun tell(who: String, text: String, empty: Boolean, send: () -> Unit) {
-            val mark = AiBook.hash(text).take(24)
+            val mark = AiBook.hash("2\n$text").take(24) // 앞의 숫자를 바꾸면 모두에게 한 번 다시 알린다. v1.0.1까지의 PC는 연결을 막았던 PC를 지웠다.
             val before = sent()[who]
             if (before == mark || before == null && empty) { before?.let { now[who] = it }; return }
             try { send(); now[who] = mark } catch (e: IOException) { before?.let { now[who] = it } } catch (e: Refused) { before?.let { now[who] = it } }

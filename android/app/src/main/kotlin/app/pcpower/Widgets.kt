@@ -225,9 +225,10 @@ object Widgets {
      * 방금까지 PC와 바로 통했으면(near) 집 안이 확실하므로 그 답이 없어도 된다.
      */
     private fun status(context: Context, store: Store, link: Link, near: Boolean = false, going: Boolean = false): Status? = tried {
-        val s = Net.remote(context, store, link.id).status(!(near && going)) // 꺼지는 PC와 바로 통하던 중이면 다른 길로 묻느라 기다리지 않는다.
+        val r = Net.remote(context, store, link.id)
+        val s = r.status(!(near && going)) // 꺼지는 PC와 바로 통하던 중이면 다른 길로 묻느라 기다리지 않는다.
         if (s == null && Net.lan(context) == null) throw Failed(L("집 와이파이에 연결되어 있지 않아요"))
-        if (s == null && !near && link.relays.isNotEmpty()) throw RelaySilent(null)
+        if (s == null && !near && link.relays.isNotEmpty()) throw r.silent ?: RelaySilent(null)
         s?.mode?.let { m -> store.edit(link.id) { if (it.pendingMode == null) it.copy(mode = m) else it } }
         s
     }
@@ -235,7 +236,7 @@ object Widgets {
     private fun <T> tried(work: () -> T): T = try { work() } catch (e: RelaySilent) { throw Failed(L("집에 두는 폰이 응답하지 않아요")) }
         catch (e: IOException) { throw Failed(e.message?.let { L(it) } ?: L("인터넷 연결을 확인해 주세요.")) }
         catch (e: Refused) { throw Failed(when (e.reason) {
-            "not_paired" -> L("PC와 다시 연결해야 해요")
+            "not_paired" -> if (e.far) L("집 와이파이에서, PC가 켜져 있을 때 이 앱을 한 번 열어 주세요.") else L("PC와 다시 연결해야 해요")
             "no_hibernate" -> L("이 PC는 최대 절전이 꺼져 있어요. PC 프로그램에서 최대 절전을 골라 켜 주세요.")
             "pc_unreachable" -> L("PC가 꺼져 있거나 프로그램이 실행되고 있지 않아요.")
             else -> L("PC가 요청을 거절했어요.")

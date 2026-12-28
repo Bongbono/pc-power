@@ -87,8 +87,13 @@ class Remote(
     private fun read(s: JSONObject, on: Boolean, viaRelay: Boolean) =
         Status(on, Mode.of(s.optString("mode")), viaRelay, s.optBoolean("canceled"), s.optBoolean("awake"), s.optInt("left", -1))
 
+    /** 마지막 [status]에서 집에 두는 폰에 묻지 못한 이유. 물었거나 묻지 않았으면 null */
+    var silent: Exception? = null
+        private set
+
     /** 닿을 길이 없으면 null. */
     fun status(askRelay: Boolean): Status? {
+        silent = null
         direct()?.let { return read(it, true, false) }
         val relay = relay()
         if (!askRelay || relay == null) return null
@@ -97,8 +102,11 @@ class Remote(
             names(s)?.let { relay.ask("/names", it.toString()) }
             if (s.has("battery")) edit { it.copy(battery = s.getInt("battery"), charging = s.optBoolean("charging", true), cable = s.optString("cable"), alone = s.optBoolean("alone")) }
             read(s, s.getBoolean("on"), true)
-        } catch (e: IOException) { if (lan == null) throw e else null }
+        } catch (e: IOException) { missed(e) } catch (e: Refused) { if (e.reason == "not_paired") missed(e) else throw e }
     }
+
+    /** 와이파이에 있으면 집 안일 수 있으므로, 부른 쪽이 정하게 이유만 적어 둔다. */
+    private fun missed(e: Exception): Status? { if (lan == null) throw e; silent = e; return null }
 
     /** /do/sleep, /do/hibernate, /do/shutdown, /do/restart, /mode/... */
     fun send(path: String) {
@@ -138,7 +146,7 @@ class Remote(
         var failure: IOException? = null
         if (lan != null) try { lan.wake(pc.macs); sent = true } catch (e: IOException) { failure = e }
         val relay = relay()
-        if (relay != null) try { relay.ask("/wake"); return true } catch (e: IOException) { failure = e }
+        if (relay != null) try { relay.ask("/wake"); return true } catch (e: IOException) { failure = e } catch (e: Refused) { if (!sent) throw e } // 함께 쓰는 열쇠가 바뀐 것을 이 폰만 모를 수 있다. 집 안의 신호로도 켜진다.
         if (sent) return false
         throw failure ?: IOException("집 밖에서 켜려면 집에 두는 폰이 필요해요")
     }

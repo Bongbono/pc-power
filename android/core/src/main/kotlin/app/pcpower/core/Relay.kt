@@ -42,11 +42,11 @@ class RelayClient(private val addresses: List<String>, room: String) {
         repeat(2) { attempt ->
             val id = Crypto.randomHex(12)
             val request = envelope.close("to-relay", JSONObject().put("id", id).put("t", System.currentTimeMillis() + offset).put("do", path).put("body", body))
-            val a = envelope.open("to-phone", post(request)) ?: throw Refused("not_paired")
+            val a = envelope.open("to-phone", post(request)) ?: throw Refused("not_paired", far = true)
             if (a.optString("re") != id) throw IOException("집에 두는 폰과 연결에 문제가 있어요")
             val error = a.optString("error")
             if (error.isEmpty()) return a
-            if (error != "clock" || attempt == 1) throw Refused(error)
+            if (error != "clock" || attempt == 1) throw Refused(error, far = true)
             offset = a.getLong("now") - System.currentTimeMillis()
         }
         kotlin.error("도달하지 않음")
@@ -61,7 +61,7 @@ class RelayClient(private val addresses: List<String>, room: String) {
                 c.connectTimeout = 8000; c.readTimeout = 25_000
                 c.requestMethod = "POST"; c.doOutput = true
                 c.outputStream.use { it.write(body.toByteArray()) }
-                if (c.responseCode == 403) throw Refused("not_paired")
+                if (c.responseCode == 403) throw Refused("not_paired", far = true)
                 if (c.responseCode == 200) return c.inputStream.use { String(it.readBytes()) }
                 last = IOException("집에 두는 폰 오류: ${c.responseCode}")
             } catch (e: IOException) { last = e } finally { c.disconnect() }

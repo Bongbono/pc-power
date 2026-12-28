@@ -194,4 +194,17 @@ class AiTest {
         }
         assertTrue(r, r.startsWith("HTTP/1.1 201"))
     }
+
+    /** 집에 두는 폰만 새 열쇠를 아는 동안에도 집 안의 신호로 켜고, PC의 거절과 구별한다. */
+    @Test fun staleRoomStillWakesAtHome() {
+        val relay = RelayServer({ mapOf("pc" to "22".repeat(32)) }, 47951) { _, _, _ -> JSONObject().put("on", false) }; relay.start()
+        try {
+            val l = Link("127.0.0.1", 9, "d", "00".repeat(32), "pc", "PC", listOf("02fc00000001"), "11".repeat(32), "H", listOf("http://127.0.0.1:47951"))
+            val client = Client(javax.net.SocketFactory.getDefault(), 500)
+            val home = Remote(client, Lan({ listOf(java.net.InetAddress.getByName("127.0.0.1")) }), false, { l }, { })
+            assertNull(home.status(true)); assertTrue((home.silent as Refused).far); assertFalse(home.wake())
+            val out = Remote(null, null, false, { l }, { })
+            assertTrue(assertThrows(Refused::class.java) { out.status(true) }.far); assertTrue(assertThrows(Refused::class.java) { out.wake() }.far)
+        } finally { relay.stop() }
+    }
 }

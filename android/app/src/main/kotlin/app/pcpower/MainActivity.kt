@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.RippleDrawable
 import android.net.Uri
 import android.os.Build
@@ -81,6 +82,8 @@ class MainActivity : Activity() {
         /** PC가 꺼지기 시작하는 시각. 모르면 0. going은 PC가 이제 꺼진다고 알려 온 뒤 참 */
         var offAt = 0L
         var going = false
+        /** PC에 바로 닿았던 와이파이([Net.here]) */
+        @Volatile var near: Long? = null
         /** PC가 이어서 답하지 않은 횟수 */
         var missed = 0
         /** 켜져 있는지 모를 때 그 이유 */
@@ -194,7 +197,7 @@ class MainActivity : Activity() {
         wantInstall = false
         lookForAsks()
         if (store.seen != Net.version(this)) {
-            if (store.seen.isNotEmpty() || store.links.isNotEmpty()) changes(true)
+            if (store.seen.isNotEmpty() || store.links.isNotEmpty()) changes()
             store.seen = Net.version(this)
         }
         // 처리방침이 생기기 전부터 쓰던 사람에게 묻는다. 동의하지 않고 닫으면 다음에 다시 묻는다.
@@ -216,7 +219,7 @@ class MainActivity : Activity() {
     /** 한 단계 앞 화면으로 */
     private fun back() {
         when (page) {
-            "pc", "ai", "open", "more" -> page = "settings"
+            "pc", "ai", "open", "more", "contact" -> page = "settings"
             "connect" -> { page = "settings"; aiDone = "" }
             "expiry" -> { store.expiryLater = true; page = "" }
             else -> page = ""
@@ -237,7 +240,7 @@ class MainActivity : Activity() {
         lives.keys.retainAll(links.map { it.id }.toSet())
         if (page.isEmpty() && links.isNotEmpty() && adding == null && willExpire() && !store.expiryLater) page = "expiry"
         if (page == "pc" && store.link(about) == null) page = "settings"
-        arrow.visibility = if (links.isNotEmpty() && adding == null && page in setOf("settings", "pc", "ai", "connect", "open", "more")) View.VISIBLE else View.GONE
+        arrow.visibility = if (links.isNotEmpty() && adding == null && page in setOf("settings", "pc", "ai", "connect", "open", "more", "contact")) View.VISIBLE else View.GONE
         val shown = links.find { it.id == open } ?: links.find { it.id == store.last } ?: links.firstOrNull()
         when {
             links.isEmpty() || adding != null -> startPage()
@@ -252,6 +255,7 @@ class MainActivity : Activity() {
             page == "expiry" -> expiryPage()
             page == "kept" -> keptPage()
             page == "open" -> openPage()
+            page == "contact" -> contactPage()
             shown != null -> { open = shown.id; told?.let { (pc, why) -> live(pc).note = why }; told = null; home(shown, before); refresh(shown.id, true); findNew(); offerUpdate() }
         }
         bars()
@@ -573,9 +577,10 @@ class MainActivity : Activity() {
             isChecked = store.autoUpdate; setOnCheckedChangeListener { _, on -> store.autoUpdate = on }
         }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         row(group, L("확인 주기"), Updater.periodLabel("${store.updateDays}")) { pick(L("새 버전 확인 주기"), Updater.PERIODS, "${store.updateDays}", Updater::periodLabel) { store.updateDays = it.toInt() } }
-        row(group, L("바뀐 점")) { changes(false) }
+        row(group, L("바뀐 점")) { changes() }
         row(group, L("개인정보 처리방침")) { privacy(false) }
         row(group, L("오픈소스 정보")) { go("open") }
+        row(group, L("문의하기")) { go("contact") }
         fun tick() {
             if (mine != round) return
             status.text = Updater.status(store, version != null)
@@ -588,10 +593,33 @@ class MainActivity : Activity() {
 
     private fun install() { val file = Updater.ready(this) ?: return; io.execute { Updater.install(applicationContext, file) } }
 
-    private fun changes(latest: Boolean) {
-        val all = assets.open("changes.${Words.now}.txt").bufferedReader().readText().trim()
-        AlertDialog.Builder(this).setTitle(if (latest) L("이번에 바뀐 점") else L("바뀐 점"))
-            .setMessage(if (latest) all.substringBefore("\n\nv") else all).setPositiveButton(L("확인"), null).show()
+    /** 이번 버전에서 바뀐 점. 글은 빈 줄로 나뉘고, 나뉜 곳의 첫 줄이 작은 제목이다. */
+    private fun changes() {
+        val parts = assets.open("changes.${Words.now}.txt").bufferedReader().readText().trim().substringBefore("\n\nv").split("\n\n")
+        val was = skin
+        skin = this
+        val words = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(24), dp(24), dp(24), dp(4))
+            addView(text(14f, R.color.sub).apply { text = L("바뀐 점") })
+            addView(text(28f, R.color.ink, true).apply { text = parts[0] }, gap(2))
+            parts.drop(1).forEachIndexed { i, part ->
+                if (i > 0) addView(View(context).apply { setBackgroundColor(getColor(R.color.line)) }, gap(20).apply { height = dp(1) })
+                val lines = part.lines()
+                addView(text(14f, R.color.accent, true).apply { text = lines[0] }, gap(20))
+                lines.drop(1).forEach { addView(text(16f, R.color.ink).apply { text = whole(it); setLineSpacing(0f, 1.15f) }, gap(10)) }
+            }
+        }
+        lateinit var dialog: AlertDialog
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            // 글이 길면 글만 넘겨 보고, 버튼은 늘 보인다.
+            addView(ScrollView(context).apply { overScrollMode = View.OVER_SCROLL_NEVER; addView(words) }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, 1f))
+            addView(button(L("확인"), true) { dialog.dismiss() }, gap(20).apply { marginStart = dp(24); marginEnd = dp(24); bottomMargin = dp(24) })
+        }
+        skin = was
+        dialog = AlertDialog.Builder(this).setView(box).create()
+        dialog.window?.setBackgroundDrawable(InsetDrawable(GradientDrawable().apply { cornerRadius = dp(20).toFloat(); setColor(getColor(R.color.card)) }, dp(20)))
+        dialog.show()
     }
 
     private fun duty() = L("보안에 신경 썼지만 완벽하게 보장할 수는 없어요.\n쓰다가 생긴 손해는 법이 허용하는 범위에서 책임지지 않아요.")
@@ -612,6 +640,7 @@ class MainActivity : Activity() {
         private const val WHITE = -1
         private const val SOFT = 0xD9FFFFFF.toInt()
         /** PC 프로그램을 받는 곳 */
+        private const val MAIL = "bongbono.dev@gmail.com"
         private const val SITE = "wakeridge.github.io"
     }
 
@@ -766,7 +795,7 @@ class MainActivity : Activity() {
             fun tell(t: String) = Toast.makeText(this, t, Toast.LENGTH_LONG).show()
             background({ Net.remote(this, store, link.id).send("/do/restart") }, { tell(why(it).second) }) { tell(L("10초 뒤 다시 시작해요. PC에서 취소할 수 있어요.")) }
         } }
-        if (link.pendingMode != null) background({ update(link.id, Net.lan(this) == null) }, { }) { if (store.link(link.id)?.pendingMode == null) show() }
+        if (link.pendingMode != null) background({ update(link.id, true) }, { }) { if (store.link(link.id)?.pendingMode == null) show() }
         val names = group(L("이름"))
         row(names, L("PC"), link.name) { edit(Triple(L("PC"), link.name) { n -> store.edit(link.id) { it.copy(name = n, nameAt = Named(it.name, it.nameAt).changed(n).at) } }) }
         // 장소와 집에 두는 폰의 이름은 같은 집의 PC가 함께 쓴다.
@@ -788,6 +817,28 @@ class MainActivity : Activity() {
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = shape(false); clipToOutline = true }.also { body.addView(it) }
         for ((name, kind, read) in Notices.all(this)) row(list, name, small = kind) {
             AlertDialog.Builder(this).setTitle(name).setMessage(read()).setPositiveButton(L("확인"), null).show()
+        }
+    }
+
+    private fun contactPage() {
+        title.text = L("문의하기"); state.visibility = View.GONE
+        note.text = L("안 되는 점이나 바라는 점을 알려 주세요.")
+        fun way(name: String, about: String, primary: Boolean, click: () -> Unit) {
+            body.addView(button(name, primary, click), gap(if (body.childCount == 0) 0 else 24))
+            body.addView(text(14f, R.color.sub).apply { text = whole(about); gravity = Gravity.CENTER }, gap(8))
+        }
+        way(L("메일 보내기"), MAIL, true, ::mail)
+        way(L("GitHub에 글 남기기"), L("누구나 볼 수 있어요. GitHub 계정이 필요해요."), false) { visit("https://github.com/Bongbono/wakeridge/issues") }
+        body.addView(text(14f, R.color.sub).apply { text = whole(L("보안 문제는 메일로 알려 주세요.")); gravity = Gravity.CENTER }, gap(32))
+    }
+
+    /** 앱과 안드로이드의 버전만 미리 적어 둔다. 보내는 것은 사용자가 메일 앱에서 한다. */
+    private fun mail() {
+        val body = "\n\n\n$NAME v${Net.version(this)}, Android ${Build.VERSION.RELEASE}"
+        try { startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$MAIL?subject=${Uri.encode(L("WakeRidge 문의"))}&body=${Uri.encode(body)}"))) }
+        catch (e: android.content.ActivityNotFoundException) {
+            getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText(NAME, MAIL))
+            Toast.makeText(this, L("메일 앱이 없어서 주소를 복사했어요."), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -1142,10 +1193,22 @@ class MainActivity : Activity() {
         show()
     }
 
+    /**
+     * PC가 답하지 않으면 꺼진 것으로 봐도 되는 곳에 있으면 참. 회사나 카페의 와이파이에서는 켜져 있는 PC도 답하지 않으므로,
+     * 이 와이파이에서 PC에 바로 닿은 적이 있어야 한다. 집에 두는 폰이 없으면 물어볼 곳이 없어 와이파이에 있는 것만 본다.
+     */
+    private fun atHome(id: String): Boolean {
+        val here = Net.here(this) ?: return false
+        return store.role == Role.HOME || store.link(id)?.relays.isNullOrEmpty() || live(id).near == here
+    }
+
     /** 상태를 읽고, 폰에서 바꾼 끄기 방식을 PC에 전한다. */
     private fun update(id: String, askRelay: Boolean): Status? {
         val r = Net.remote(this, store, id)
         val s = r.status(askRelay)
+        if (s?.on == true && !s.viaRelay) live(id).near = Net.here(this)
+        // PC에 닿은 적 없는 와이파이이고 주소도 다르면 집 밖이다. 꺼졌다고 하지 않고, 물어보지 못한 이유를 알린다.
+        if (s == null && !atHome(id) && store.link(id)?.let { Net.near(this, it.host) } == false) r.silent?.let { throw it }
         val pending = store.link(id)?.pendingMode
         val mode = if (s != null && s.on && pending != null) { r.send("/mode/${pending.id}"); pending } else s?.mode
         store.edit(id) { l ->
@@ -1155,7 +1218,7 @@ class MainActivity : Activity() {
         return s
     }
 
-    /** 집 안에서는 4초마다 바로 확인한다. 밖에서는 필요할 때만 중계폰에 묻는다. */
+    /** 집 안에서는 4초마다 바로 확인한다. 밖에서는(다른 와이파이도) 필요할 때만 중계폰에 묻는다. */
     private fun refresh(id: String, askRelay: Boolean) {
         val v = live(id)
         background({ update(id, askRelay) }, { e ->
@@ -1166,23 +1229,24 @@ class MainActivity : Activity() {
     }
 
     private fun again(v: Live) {
-        val mine = round; val turn = v.turn; val away = Net.lan(this) == null
+        val mine = round; val turn = v.turn; val away = !atHome(v.id)
         main.postDelayed({
             // 집 밖에서는 켜거나 끈 결과를 기다릴 때만 중계폰에 다시 묻는다.
-            if (mine == round && turn == v.turn && !v.broken) refresh(v.id, v.goal != null && Net.lan(this) == null)
+            if (mine == round && turn == v.turn && !v.broken) refresh(v.id, v.goal != null && !atHome(v.id))
         }, if (v.goal == null) 4_000 else if (away && v.goal == true) 3_000 else 1_200)
     }
 
     private fun apply(v: Live, s: Status?, asked: Boolean) {
         // 첫 시험판에서 '그만하기'를 누른 집에 두는 폰을 되돌린다. PC에는 집에 두는 폰으로 남아 있다.
         if (store.role == Role.CARRY && store.link(v.id)?.home == true) { store.role = Role.HOME; show(); return }
-        val atHome = Net.lan(this) != null
+        val atHome = atHome(v.id)
         val target = v.goal
         if (s?.on == true) v.missed = 0 else if (s != null || atHome) v.missed++
         if (target == false && s?.on == true && s.left >= 0) { v.offAt = System.currentTimeMillis() + s.left * 1000L; if (s.left == 0) v.going = true; count(v) }
         v.on = when {
             s?.on == true -> true
-            s == null && !atHome -> if (asked) null else v.on
+            // 집 밖의 다른 와이파이면 [update]가 이유를 알린다. 여기까지 왔으면 집 안이고, 집에 두는 폰만 답하지 않은 것이다.
+            s == null && !atHome -> if (!asked) v.on else if (Net.here(this) == null) null else false
             // 켜져 있던 PC가 한 번 답하지 않은 것만으로는 꺼졌다고 하지 않는다. 이제 꺼진다고 알려 왔으면 한 번으로 충분하다.
             v.on == true && !v.going && v.missed < 2 -> true
             else -> false
@@ -1197,7 +1261,7 @@ class MainActivity : Activity() {
             v.late = target
             v.note = if (target) L("아직 켜지지 않았어요. PC 프로그램의 설정에서 '정상 작동 테스트'를 해 주세요.") else L("PC가 아직 켜져 있어요. 저장하지 않은 작업이 있는지 확인해 주세요.")
         }
-        if (v.on == null) v.state = if (store.link(v.id)?.relays.isNullOrEmpty()) L("집 와이파이에 연결되어 있지 않아요") else L("확인하는 중")
+        if (v.on == null && store.link(v.id)?.relays.isNullOrEmpty()) v.state = L("집 와이파이에 연결되어 있지 않아요")
         paint(v)
     }
 
@@ -1205,6 +1269,7 @@ class MainActivity : Activity() {
     private fun why(e: Exception): Pair<String, String> = when {
         e is RelaySilent -> L("집에 두는 폰이 응답하지 않아요") to L("집에 두는 폰의 전원과 와이파이를 확인해 주세요.")
         e is Refused && e.reason == "pc_unreachable" -> L("연결하지 못했어요") to L("PC가 꺼져 있거나 프로그램이 실행되고 있지 않아요.")
+        e is Refused && e.reason == "not_paired" && e.far -> L("집에 두는 폰과 다시 이어야 해요") to L("집 와이파이에서, PC가 켜져 있을 때 이 앱을 한 번 열어 주세요.")
         e is Refused && e.reason == "no_hibernate" -> L("연결하지 못했어요") to L("이 PC는 최대 절전이 꺼져 있어요. PC 프로그램에서 최대 절전을 골라 켜 주세요.")
         e is Refused -> L("연결하지 못했어요") to L("PC가 요청을 거절했어요.")
         else -> L("연결하지 못했어요") to (e.message?.let { L(it) } ?: L("인터넷 연결을 확인해 주세요."))
@@ -1213,7 +1278,7 @@ class MainActivity : Activity() {
     /** 해나 달은 누르기 전으로 돌아가고 이유를 보여 준다. */
     private fun failed(v: Live, e: Exception) {
         v.goal = null
-        if (e is Refused && e.reason == "not_paired") {
+        if (e is Refused && e.reason == "not_paired" && !e.far) {
             // PC를 포맷했거나 PC에서 연결을 해제한 경우. 다른 네트워크의 엉뚱한 응답일 수도 있어 저절로 지우지는 않는다.
             v.broken = true
             v.state = L("PC와 다시 연결해야 해요")

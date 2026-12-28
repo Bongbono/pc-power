@@ -191,14 +191,15 @@ namespace PcPower
             var others = new Switch { Text = L("다른 PC에서 이 PC를 켜고 끄기"), Checked = !config.Alone };
             others.CheckedChanged += (a, b) => { config.Alone = !others.Checked; config.Save(); };
             Put(others, 24, 326, 452, 26);
-            Button(L("바뀐 점"), false, () => { using (var d = new ChangesDialog(font, icon, false)) d.ShowDialog(this); }, 24, ClientSize.Height - 114, 221, 42);
+            Button(L("바뀐 점"), false, () => { using (var d = new ChangesDialog(font, icon)) d.ShowDialog(this); }, 24, ClientSize.Height - 114, 144, 42);
             Button(L("이름 바꾸기"), false, () => { NamesAsked = true; Close(); }, 24, up, 221, 42);
             Button(L("처음 안내 다시 보기"), false, () => { GuideAsked = true; Close(); }, 255, up, 221, 42);
             Button(L("정상 작동 테스트"), false, () => { TestAsked = true; Close(); }, 24, up + 52, 221, 42);
             Button(L("PC 더 연결하기"), false, () => { MoreAsked = true; Close(); }, 255, up + 52, 221, 42);
             if (tested != "") Say(tested, 24, up + 98, 452, 24);
-            Button(L("오픈소스 정보"), false, () => { using (var d = new NoticesDialog(font, icon)) d.ShowDialog(this); }, 24, ClientSize.Height - 62, 221, 42);
-            Button(L("개인정보 처리방침"), false, () => { using (var d = new PrivacyDialog(font, icon, false)) d.ShowDialog(this); }, 255, ClientSize.Height - 114, 221, 42);
+            Button(L("오픈소스 정보"), false, () => { using (var d = new NoticesDialog(font, icon)) d.ShowDialog(this); }, 332, ClientSize.Height - 114, 144, 42);
+            Button(L("문의하기"), false, () => { using (var d = new ContactDialog(font, icon)) d.ShowDialog(this); }, 24, ClientSize.Height - 62, 221, 42);
+            Button(L("개인정보 처리방침"), false, () => { using (var d = new PrivacyDialog(font, icon, false)) d.ShowDialog(this); }, 178, ClientSize.Height - 114, 144, 42);
             Button(L("프로그램 삭제"), false, () => { RemoveAsked = true; Close(); }, 255, ClientSize.Height - 62, 221, 42);
             if (Updater.Enabled)
             {
@@ -217,7 +218,7 @@ namespace PcPower
                 var check = Button("", false, () =>
                 {
                     if (Updater.Ready != null) { UpdateAsked = true; Close(); }
-                    else System.Threading.ThreadPool.QueueUserWorkItem(_ => Updater.Check());
+                    else System.Threading.ThreadPool.QueueUserWorkItem(_ => Updater.Check(true));
                 }, 334, 396, 142, 38);
                 // 새 버전을 받아 두었으면 같은 버튼이 업데이트로 바뀐다.
                 void Draw()
@@ -248,6 +249,40 @@ namespace PcPower
                 row[i] = Button(label(all[i]), false, () => { foreach (var b in row) b.Chosen = b == row[me]; pick(all[me]); }, 24 + i * 154, y + 26, 144, 38);
                 row[i].Chosen = all[i] == now;
             }
+        }
+    }
+
+    class ContactDialog : Dialog
+    {
+        const string Mail = "bongbono.dev@gmail.com", Issues = "https://github.com/Bongbono/wakeridge/issues";
+
+        public ContactDialog(Font font, Icon icon) : base(font, icon, 420, 330)
+        {
+            StartPosition = FormStartPosition.CenterParent;
+            int y = Intro(L("문의하기"), L("안 되는 점이나 바라는 점을 알려 주세요."));
+            Wide(L("메일 보내기"), Write, y, true);
+            // 메일 앱이 없는 PC에서는 주소를 복사해 쓴다.
+            var address = Say(Mail, 24, y + 52, 262, 30); address.TextAlign = ContentAlignment.MiddleRight;
+            RoundButton copy = null;
+            copy = Button(L("복사"), false, () => { if (Ai.Copy(Mail)) copy.Text = L("복사했어요"); }, 296, y + 52, 100, 30);
+            Wide(L("GitHub에 글 남기기"), () => Open(Issues), y + 104);
+            Middle(L("누구나 볼 수 있어요. GitHub 계정이 필요해요."), y + 154, 22);
+            Middle(L("보안 문제는 메일로 알려 주세요."), y + 198, 22);
+            Fit();
+        }
+
+        /// 프로그램과 윈도우의 버전만 미리 적어 둔다. 보내는 것은 사용자가 메일 앱에서 한다.
+        void Write()
+        {
+            var v = Environment.OSVersion.Version;
+            var body = "\r\n\r\n\r\n" + AppName + " v" + Program.Version + ", Windows " + (v.Build >= 22000 ? "11" : v.Major.ToString()) + " (" + v.Build + ")";
+            if (!Open("mailto:" + Mail + "?subject=" + Uri.EscapeDataString(L("WakeRidge 문의")) + "&body=" + Uri.EscapeDataString(body))) Ask.Tell(this, L("메일 앱을 열지 못했어요. 주소를 복사해서 보내 주세요."));
+        }
+
+        static bool Open(string what)
+        {
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(what) { UseShellExecute = true }); return true; }
+            catch (Exception e) when (e is System.ComponentModel.Win32Exception || e is System.IO.FileNotFoundException) { Util.Log("열지 못함: " + e.Message); return false; }
         }
     }
 
@@ -312,15 +347,35 @@ namespace PcPower
             .Select(l => l.StartsWith("## ") ? l.Substring(3) : l.StartsWith("- ") ? "• " + l.Substring(2) : l));
     }
 
-    /// 버전마다 바뀐 점. latest면 이번 버전만 보여 준다.
-    class ChangesDialog : TextDialog
+    /// 이번 버전에서 바뀐 점. 글은 빈 줄로 나뉘고, 나뉜 곳의 첫 줄이 작은 제목이다.
+    class ChangesDialog : Dialog
     {
-        public ChangesDialog(Font font, Icon icon, bool latest) : base(font, icon, latest ? L("이번에 바뀐 점") : L("바뀐 점"), Read(latest)) { }
-        static string Read(bool latest)
+        public ChangesDialog(Font font, Icon icon) : base(font, icon, 420, 100)
         {
+            BackColor = Ui.Paper;
+            StartPosition = FormStartPosition.CenterParent;
             var text = Encoding.UTF8.GetString(Program.Resource("changes." + Words.Now + ".txt")).Replace("\r", "").Trim();
             int next = text.IndexOf("\n\nv", StringComparison.Ordinal);
-            return latest && next > 0 ? text.Substring(0, next) : text;
+            var parts = (next > 0 ? text.Substring(0, next) : text).Split(new[] { "\n\n" }, StringSplitOptions.None);
+            Say(L("바뀐 점"), 24, 20, 372, 22);
+            Put(new Label { Text = parts[0], Font = Ui.Font(20f, true) }, 24, 42, 372, 40);
+            int y = 100;
+            for (int i = 1; i < parts.Length; i++)
+            {
+                if (i > 1) { Put(new Panel { BackColor = Ui.Line }, 24, y + 8, 372, 1); y += 27; }
+                var lines = parts[i].Split('\n');
+                Put(new Label { Text = lines[0], Font = Ui.Font(9.75f, true), ForeColor = Ui.Accent }, 24, y, 372, 22);
+                y += 30;
+                foreach (var line in lines.Skip(1))
+                {
+                    int h = (int)Math.Ceiling(Ui.HeightOf(line, font, (int)(372 * Ui.K)) / Ui.K) + 2;
+                    Say(line, 24, y, 372, h, false);
+                    y += h + 8;
+                }
+            }
+            ClientSize = new Size(420, y + 78);
+            ActiveControl = Wide(L("확인"), Close, y + 12, true);
+            Fit();
         }
     }
 

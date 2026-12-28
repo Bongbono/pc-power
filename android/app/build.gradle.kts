@@ -14,8 +14,8 @@ android {
         applicationId = "app.pcpower"
         minSdk = 29
         targetSdk = 34
-        versionCode = (findProperty("appCode") as String?)?.toInt() ?: 16
-        versionName = findProperty("appVersion") as String? ?: "1.0.1"
+        versionCode = (findProperty("appCode") as String?)?.toInt() ?: 17
+        versionName = findProperty("appVersion") as String? ?: "1.0.2"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
     if (signing.isNotEmpty()) signingConfigs.create("release") {

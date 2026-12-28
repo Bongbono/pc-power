@@ -111,8 +111,8 @@ data class Guest(val id: String, val kind: String, val name: String, val key: St
     companion object { fun of(o: JSONObject) = Guest(o.getString("id"), o.getString("kind"), o.getString("name"), o.getString("key")) }
 }
 
-/** 상대가 요청을 거절했을 때. reason은 상대가 보낸 오류 이름이다. sure가 거짓이면 서명이 없어, 다른 기기가 꾸민 답일 수 있다. */
-class Refused(val reason: String, val sure: Boolean = true) : Exception(reason)
+/** 상대가 요청을 거절했을 때. reason은 상대가 보낸 오류 이름이다. sure가 거짓이면 서명이 없어, 다른 기기가 꾸민 답일 수 있다. far가 참이면 PC가 아니라 집에 두는 폰을 거쳐 온 답이다. */
+class Refused(val reason: String, val sure: Boolean = true, val far: Boolean = false) : Exception(reason)
 
 object Crypto {
     private val random = SecureRandom()

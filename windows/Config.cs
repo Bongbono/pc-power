@@ -96,8 +96,18 @@ namespace PcPower
         public Errand[] ListErrands() { lock (Gate) return Errands.ToArray(); }
         /// 이 PC에 요청할 수 있는 다른 PC나 장소
         public Peer Guest(string keyId) => ListPeers().FirstOrDefault(p => Util.SameText(p.KeyId, keyId));
-        public void SetPeers(string by, List<Peer> all) { lock (Gate) { Peers.RemoveAll(p => p.By == by); Peers.AddRange(all); } Save(); }
-        public void DropPeer(string id) { lock (Gate) Peers.RemoveAll(p => p.Id == id && p.Kind == "pc"); Save(); }
+        public void SetPeers(string by, List<Peer> all) 
+        {
+            lock (Gate) { foreach (var p in all) p.OffAt = Peers.FirstOrDefault(q => q.Id == p.Id && q.Kind == p.Kind)?.OffAt ?? 0; Peers.RemoveAll(p => p.By == by); Peers.AddRange(all); }
+            Save();
+        }
+        /// 저장은 숨기거나 다시 보일 때만 한다.
+        public void HidePeer(string id, bool off)
+        {
+            bool changed = false;
+            lock (Gate) foreach (var p in Peers.Where(p => p.Id == id && p.Kind == "pc")) { changed |= (p.OffAt != 0) != off; p.OffAt = off ? Server.NowMs() : 0; }
+            if (changed) Save();
+        }
 
         /// 다른 PC들을 장소별로 나눈다. 이 PC가 있는 장소가 맨 앞이다. 집에 두는 폰이 없는 PC는 장소를 이름으로만 안다.
         internal List<KeyValuePair<string, List<PeerView>>> ByPlace(IEnumerable<PeerView> all)
@@ -218,6 +228,9 @@ namespace PcPower
                 {
                     var json = new JavaScriptSerializer();
                     var all = json.Deserialize<Dictionary<string, object>>(File.ReadAllText(FilePath));
+                    // v1.0.1은 집에 두는 폰의 열쇠를 이 칸에 잠그지 않고 적었다. 있으면 아래에서 다시 저장해 지운다.
+                    bool bare = all.Remove("HomePhone");
+                    if (bare) Strip(FilePath + ".broken");
                     bool locked = all.TryGetValue("Sealed", out var closed), lost = false;
                     var keys = locked ? Vault.Open(closed as string) : !Vault.Off && Empty(all) && File.Exists(KeysPath) ? Vault.Open(File.ReadAllText(KeysPath)) : null;
                     if (keys != null) foreach (var k in keys) all[k.Key] = k.Value;
@@ -233,7 +246,7 @@ namespace PcPower
                     if (c != null && c.PcId != null && c.Phones != null && c.Room != null && c.RelayAddresses != null && c.Name != null && c.Place != null && c.PlaceId != null && c.Ais != null && c.AiOrders != null && c.Peers != null && c.Errands != null && c.Gifts != null && Power.IsMode(c.Mode))
                     {
                         c.Lost = lost;
-                        if (!locked || lost) c.Save(); // v1.0.0까지는 잠그지 않았다.
+                        if (!locked || lost || bare) c.Save(); // v1.0.0까지는 잠그지 않았다.
                         return c;
                     }
                 }
@@ -251,7 +264,18 @@ namespace PcPower
         static bool Empty(Dictionary<string, object> all) => !all.TryGetValue("Phones", out var p) || p is System.Collections.ICollection c && c.Count == 0;
 
         /// 읽지 못한 설정은 덮어쓰지 않고 남겨 둔다.
-        static void Keep() { try { File.Copy(FilePath, FilePath + ".broken", true); } catch (IOException) { } }
+        static void Keep() { try { File.Copy(FilePath, FilePath + ".broken", true); Strip(FilePath + ".broken"); } catch (IOException) { } }
+
+        /// 남겨 둔 사본에서 잠기지 않은 열쇠를 지운다.
+        static void Strip(string path)
+        {
+            try
+            {
+                var json = new JavaScriptSerializer();
+                if (File.Exists(path) && json.Deserialize<Dictionary<string, object>>(File.ReadAllText(path)) is Dictionary<string, object> all && all.Remove("HomePhone")) Write(path, json.Serialize(all));
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is ArgumentException || e is InvalidOperationException) { } // 읽을 수 없는 글이면 그대로 둔다.
+        }
 
         /// 마지막으로 잠근 내용과 그것을 잠근 글. 열쇠가 그대로면 다시 잠그지 않는다.
         string opened, closed;
@@ -332,7 +356,7 @@ namespace PcPower
         }
 
         /// 밖에서 온 요청을 전하는 폰. 아직 준비가 안 됐으면 집에 두는 폰으로 연결한 폰.
-        public PairedPhone HomePhone { get { lock (Gate) return Phones.FirstOrDefault(p => p.Id == RelayPhone) ?? Phones.FirstOrDefault(p => p.Role == "home"); } }
+        [ScriptIgnore] public PairedPhone HomePhone { get { lock (Gate) return Phones.FirstOrDefault(p => p.Id == RelayPhone) ?? Phones.FirstOrDefault(p => p.Role == "home"); } }
 
         /// 첫 시험판 앱이 읽는 값
         public string RelayName { get { lock (Gate) return Phones.FirstOrDefault(p => p.Id == RelayPhone)?.Name ?? ""; } }

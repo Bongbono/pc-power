@@ -30,6 +30,8 @@ namespace PcPower
         public string Key { get; set; }
         /// none이면 랜선이 없고, apart면 그곳의 집에 두는 폰과 네트워크가 다르다.
         public string Cable { get; set; }
+        /// 그 PC가 다른 PC의 연결을 막아 두었으면, 그것을 안 시각. 목록에서 숨기고, 다시 받아 주면 0으로 돌린다.
+        public long OffAt { get; set; }
         [ScriptIgnore] public string KeyId => Util.Hmac(Key, "id").Substring(0, 16);
     }
 
@@ -338,8 +340,11 @@ namespace PcPower
 
         public PeerBook(Config c) { config = c; }
 
-        /// 켜고 끌 수 있는 PC들. 같은 PC를 여러 폰이 알려 줬으면 하나로 보여 준다.
-        public PeerView[] List()
+        /// 켜고 끌 수 있는 PC들. 연결을 막아 둔 PC는 뺀다.
+        public PeerView[] List() => All().Where(v => v.Pc.OffAt == 0).ToArray();
+
+        /// 같은 PC를 여러 폰이 알려 줬으면 하나로 본다.
+        PeerView[] All()
         {
             var all = config.ListPeers().Where(p => p.Kind == "pc" && p.Id != config.PcId).GroupBy(p => p.Id).Select(g => g.Last()).ToArray();
             lock (views)
@@ -352,7 +357,7 @@ namespace PcPower
         /// 창이 열려 있는 동안 몇 초마다 부른다. 뒤에서 돌고, 앞의 것이 끝나지 않았으면 그냥 넘어간다.
         public void Look(bool now = false)
         {
-            var all = List();
+            var all = All();
             if (all.Length == 0 || Interlocked.Exchange(ref busy, 1) == 1) return;
             ThreadPool.QueueUserWorkItem(_ =>
             {
@@ -392,6 +397,8 @@ namespace PcPower
                 catch (PeerTalk.Silent) { }
                 catch (PeerTalk.Refused e) { if (e.Message != "not_paired") Util.Log("다른 PC의 상태를 묻지 못함: " + e.Message); }
             }
+            // 다시 받아 준다. 집에 두는 폰은 막은 것을 1분쯤 늦게 알 수 있어, 그 폰을 거친 답은 조금 지난 뒤부터 믿는다.
+            if (s != null && v.Pc.OffAt != 0 && (v.Pc.Relays.Count == 0 || near.ContainsKey(v.Pc.Id) || Server.NowMs() - v.Pc.OffAt > 150000)) config.HidePeer(v.Pc.Id, false);
             // 집에 두는 폰이 없는 PC는 같은 네트워크에서 보이지 않으면 꺼진 것으로 본다.
             if (!asked && (v.Pc.Relays.Count == 0 || v.Pc.PlaceId == config.PlaceId)) { on = false; asked = true; }
             lock (views)
@@ -418,10 +425,10 @@ namespace PcPower
         /// 켜거나 끄지 못한 까닭. 없으면 빈 글자
         public string Say(string note) => note == "late" ? L("안 켜졌어요") : note == "stays" ? L("안 꺼졌어요") : note == "canceled" ? L("그 PC에서 취소했어요") : note == "awake" ? L("다른 프로그램이 절전을 막고 있어요") : note == "silent" || note == "refused" ? L("연결하지 못했어요") : "";
 
-        /// 상대가 이 PC를 더는 받아 주지 않는다. 목록에서 뺀다.
+        /// 상대가 이 PC를 지금은 받아 주지 않는다. 지우면 다시 받아 줄 때 돌아오지 못하므로 숨기기만 한다.
         void Gone(PeerView v, string why)
         {
-            if (why == "peers_off") { config.DropPeer(v.Pc.Id); Util.Log("다른 PC가 연결을 막음: " + v.Pc.Name + " " + why); }
+            if (why == "peers_off") { if (v.Pc.OffAt == 0) Util.Log("다른 PC가 연결을 막음: " + v.Pc.Name + " " + why); config.HidePeer(v.Pc.Id, true); }
         }
 
         public void Turn(PeerView v, bool on)
