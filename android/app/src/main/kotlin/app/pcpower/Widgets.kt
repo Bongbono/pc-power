@@ -224,8 +224,8 @@ object Widgets {
      * 집에서 PC가 답하지 않으면 null이다. 다른 와이파이에 있을 수도 있으므로, 집에 두는 폰이 있으면 그 폰의 답이 있어야 한다.
      * 방금까지 PC와 바로 통했으면(near) 집 안이 확실하므로 그 답이 없어도 된다.
      */
-    private fun status(context: Context, store: Store, link: Link, near: Boolean = false, going: Boolean = false): Status? = tried {
-        val r = Net.remote(context, store, link.id)
+    private fun status(context: Context, store: Store, link: Link, near: Boolean = false, going: Boolean = false, until: Long = 0): Status? = tried {
+        val r = Net.remote(context, store, link.id); r.until = until
         val s = r.status(!(near && going)) // 꺼지는 PC와 바로 통하던 중이면 다른 길로 묻느라 기다리지 않는다.
         if (s == null && Net.lan(context) == null) throw Failed(L("집 와이파이에 연결되어 있지 않아요"))
         if (s == null && !near && link.relays.isNotEmpty()) throw r.silent ?: RelaySilent(null)
@@ -237,6 +237,7 @@ object Widgets {
         catch (e: IOException) { throw Failed(e.message?.let { L(it) } ?: L("인터넷 연결을 확인해 주세요.")) }
         catch (e: Refused) { throw Failed(when (e.reason) {
             "not_paired" -> if (e.far) L("집 와이파이에서, PC가 켜져 있을 때 이 앱을 한 번 열어 주세요.") else L("PC와 다시 연결해야 해요")
+            "late" -> L("연결이 늦어서 보내지 않았어요. 다시 눌러 주세요.")
             "no_hibernate" -> L("이 PC는 최대 절전이 꺼져 있어요. PC 프로그램에서 최대 절전을 골라 켜 주세요.")
             "pc_unreachable" -> L("PC가 꺼져 있거나 프로그램이 실행되고 있지 않아요.")
             else -> L("PC가 요청을 거절했어요.")
@@ -263,11 +264,14 @@ object Widgets {
     }
 
     private fun off(context: Context, store: Store, link: Link): Doing {
-        val before = status(context, store, link)
+        // 누른 지 한참 지나서 꺼지면 안 된다. 이때까지 끄라고 전하지 못하면 그만둔다.
+        val hurry = System.currentTimeMillis() + SOON
+        val before = status(context, store, link, until = hurry)
         if (before?.on != true) { see(store, link.id, false); return Doing(L("이미 꺼져 있어요"), true, short = L("이미 꺼짐")) }
         doing[link.id] = Doing(L("끄는 중"), scene = Scene.DOWN); paint(context, store)
         val mode = store.link(link.id)?.mode ?: link.mode
-        tried { Net.remote(context, store, link.id).send("/do/${mode.id}") }
+        // 보냈는데 답만 받지 못했으면 꺼지는지 지켜본다.
+        tried { try { Net.remote(context, store, link.id).also { it.until = hurry }.send("/do/${mode.id}") } catch (e: RelaySilent) { if (!e.sent) throw e } }
         val until = System.currentTimeMillis() + offMs
         // PC는 취소했다는 것을 2분 동안 알려 주므로, 지난번 것과 이번 것을 가린다.
         var canceled = before.canceled; var awake = before.awake; var gone = 0
@@ -277,7 +281,7 @@ object Widgets {
             val left = ((offAt - System.currentTimeMillis() + 999) / 1000).toInt()
             if (doing[link.id]?.left != maxOf(left, 0)) { doing[link.id] = Doing(L("끄는 중"), left = maxOf(left, 0), scene = Scene.DOWN); paint(context, store) }
             Thread.sleep(if (gone > 0) stepMs else fastMs)
-            val s = try { status(context, store, link, !before.viaRelay, going) } catch (e: Failed) { if (System.currentTimeMillis() > until) throw e; continue }
+            val s = try { status(context, store, link, !before.viaRelay, going, System.currentTimeMillis() + SOON) } catch (e: Failed) { if (System.currentTimeMillis() > until) throw e; continue }
             if (s?.on == true) {
                 gone = 0
                 if (s.canceled && !canceled) { see(store, link.id, true); return Doing(L("취소했어요"), true, scene = Scene.RISEN) }

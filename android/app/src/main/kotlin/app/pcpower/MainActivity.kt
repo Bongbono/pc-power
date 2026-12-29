@@ -803,7 +803,7 @@ class MainActivity : Activity() {
         }
         row(off, L("PC 다시 시작")) { confirm(L("PC를 다시 시작할까요? ({0})", link.name), L("다시 시작")) {
             fun tell(t: String) = Toast.makeText(this, t, Toast.LENGTH_LONG).show()
-            background({ Net.remote(this, store, link.id).send("/do/restart") }, { tell(why(it).second) }) { tell(L("10초 뒤 다시 시작해요. PC에서 취소할 수 있어요.")) }
+            background({ Net.remote(this, store, link.id).also { it.until = System.currentTimeMillis() + SOON }.send("/do/restart") }, { tell(why(it).second) }) { tell(L("10초 뒤 다시 시작해요. PC에서 취소할 수 있어요.")) }
         } }
         val use = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = shape(false); clipToOutline = true }.also { body.addView(it, gap(20)) }
         row(use, L("사용 이력")) { go("history", link.id) }
@@ -1158,6 +1158,15 @@ class MainActivity : Activity() {
                     addView(button(L("끊기지 않게 하기")) { go("expiry") }, gap(12))
                 }, gap(14))
             }
+            "LOST" -> {
+                head(L("밖에서 연결이 끊겼어요")); line(L("다시 연결하고 있어요. 앱을 지우지 마세요. 집 와이파이에서는 그대로 쓸 수 있어요."))
+                press(L("왜 안 될까요?"), true) {
+                    background({ Net.online(this) to Net.tailscaleTrouble() }, {}) { (online, trouble) ->
+                        AlertDialog.Builder(this).setPositiveButton(L("확인"), null).setMessage(whole(if (!online) L("이 폰을 집 와이파이에 연결해 주세요.") else if (trouble == true) Why.outage() else L("인터넷이 되는지 확인해 주세요. 방금 생긴 Tailscale 장애일 수도 있어요."))).show()
+                    }
+                }
+                panel.addView(link(L("다시 시도")) { restartRelay() }, gap(8))
+            }
             else -> { head(L("밖에서 접속할 수 없어요")); line(L(detail)); press(L("다시 시도"), true) { restartRelay() } }
         }
     }
@@ -1306,6 +1315,7 @@ class MainActivity : Activity() {
         e is RelaySilent -> L("집에 두는 폰이 응답하지 않아요") to L("집에 두는 폰의 전원과 와이파이를 확인해 주세요.")
         e is Refused && e.reason == "pc_unreachable" -> L("연결하지 못했어요") to L("PC가 꺼져 있거나 프로그램이 실행되고 있지 않아요.")
         e is Refused && e.reason == "not_paired" && e.far -> L("집에 두는 폰과 다시 이어야 해요") to L("집 와이파이에서, PC가 켜져 있을 때 이 앱을 한 번 열어 주세요.")
+        e is Refused && e.reason == "late" -> L("연결이 늦어요") to L("연결이 늦어서 보내지 않았어요. 다시 눌러 주세요.")
         e is Refused && e.reason == "no_hibernate" -> L("연결하지 못했어요") to L("이 PC는 최대 절전이 꺼져 있어요. PC 프로그램에서 최대 절전을 골라 켜 주세요.")
         e is Refused -> L("연결하지 못했어요") to L("PC가 요청을 거절했어요.")
         else -> L("연결하지 못했어요") to (e.message?.let { L(it) } ?: L("인터넷 연결을 확인해 주세요."))
@@ -1367,7 +1377,11 @@ class MainActivity : Activity() {
 
     private fun turnOff(v: Live) {
         val link = store.link(v.id) ?: return
-        val go = { act(v, false) { Net.remote(this, store, v.id).send("/do/${link.mode.id}"); "" } }
+        val go = { act(v, false) {
+            // 누른 지 한참 지나서 꺼지지 않게 한다. 보냈는데 답만 받지 못했으면 꺼지는지 지켜본다.
+            try { Net.remote(this, store, v.id).also { it.until = System.currentTimeMillis() + SOON }.send("/do/${link.mode.id}") } catch (e: RelaySilent) { if (!e.sent) throw e }
+            ""
+        } }
         if (link.mode == Mode.SHUTDOWN) confirm(L("PC를 끌까요? ({0})", link.name), L("끄기")) { go() } else go()
     }
 

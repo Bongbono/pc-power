@@ -21,7 +21,7 @@ object Ais {
     @Synchronized internal fun forget() { book = null }
 
     /** AI에 넣을 주소. 밖에서 쓸 준비가 안 됐으면 null */
-    fun url(): String? = RelayService.status.let { (state, address) -> if (state == RelayService.State.READY || state == RelayService.State.CHECK) "$address/mcp" else null }
+    fun url(): String? = RelayService.status.let { (state, address) -> if (state == RelayService.State.READY || state == RelayService.State.LOST || state == RelayService.State.CHECK) "$address/mcp" else null }
 
     /** AI를 연결할 수 있는 집들. 집에 두는 폰마다 하나이다. */
     fun homes(context: Context, store: Store): List<AiHome> =

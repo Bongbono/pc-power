@@ -22,7 +22,7 @@ ais = {"url": "https://a.example/mcp", "list": [{"id": "a1", "name": "Claude", "
 check("옛 버전에서 준비", (post(h, "/ai", ais)[0], post(h, "/relay/on", ["https://a.example"])[0], call("POST", "/mode/hibernate", sign(*a, "POST", "/mode/hibernate"))[0]), (200, 200, 200))
 was = json.load(open(conf)); before = call("GET", "/status", sign(*a, "GET", "/status"))[1]; p.kill(); p.wait()
 p = run(new); now = call("GET", "/status", sign(*a, "GET", "/status"))
-check("새 버전으로 바뀜", (before.get("app"), now[1].get("app")), (os.environ.get("WAS", "1.0.2"), "1.1.0"))
+check("새 버전으로 바뀜", (before.get("app"), now[1].get("app")), (os.environ.get("WAS", "1.1.0"), "1.1.1"))
 check("연결과 끄기 방식이 그대로", (now[0], now[1]["mode"], now[1]["pc"], call("GET", "/status", sign(*h, "GET", "/status"))[0]), (200, before["mode"], before["pc"], 200))
 c = json.load(open(conf)); check("집에 두는 폰의 주소와 AI가 그대로", (c["RelayAddresses"], [x["Name"] for x in c["Ais"]]), (["https://a.example"], ["Claude"]))
 check("열쇠는 잠겨 있음", a[1] in open(conf).read() or h[1] in open(conf).read(), False)

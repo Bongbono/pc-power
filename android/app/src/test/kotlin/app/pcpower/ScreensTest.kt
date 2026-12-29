@@ -29,7 +29,7 @@ class ScreensTest {
     private val store by lazy { Store(RuntimeEnvironment.getApplication()) }
     private val link = Link("192.168.0.10", 47110, "d", "00".repeat(32), "pc", "거실 PC", listOf("02fc00000001"), "11".repeat(32), "서랍 폰", listOf("http://127.0.0.1:1"), relayId = "h")
 
-    @Before fun clean() { store.links.forEach { store.remove(it.id) }; store.role = null; store.relay = false; store.paused = false; store.language = "auto"; store.fresh = emptySet(); store.seen = "1.1.0"; store.agreed = true; store.last = null; store.theme = "auto"; store.ai = null; store.expiry = -1; store.expiryLater = false; store.loggedIn = false; Ais.forget(); listOf("diary").forEach { RuntimeEnvironment.getApplication().getSharedPreferences(it, 0).edit().clear().commit() }; History.forget(); relay(RelayService.State.STARTING) }
+    @Before fun clean() { store.links.forEach { store.remove(it.id) }; store.role = null; store.relay = false; store.paused = false; store.language = "auto"; store.fresh = emptySet(); store.seen = "1.1.1"; store.agreed = true; store.last = null; store.theme = "auto"; store.ai = null; store.expiry = -1; store.expiryLater = false; store.loggedIn = false; Ais.forget(); listOf("diary").forEach { RuntimeEnvironment.getApplication().getSharedPreferences(it, 0).edit().clear().commit() }; History.forget(); relay(RelayService.State.STARTING) }
 
     private fun relay(state: RelayService.State, detail: String = "", since: Long = 0) {
         RelayService::class.java.getDeclaredField("status").run { isAccessible = true; set(null, state to detail) }
@@ -319,7 +319,7 @@ class ScreensTest {
         shoot("x") { a ->
             press(a, "설정"); find(a, "문의하기").performClick(); press(a, "메일 보내기")
             val i = org.robolectric.Shadows.shadowOf(a).nextStartedActivity; assertEquals(Intent.ACTION_SENDTO, i.action)
-            assertEquals("mailto:bongbono.dev@gmail.com?subject=WakeRidge 문의&body=\n\n\nWakeRidge v1.1.0, Android 14", Uri.decode(i.dataString))
+            assertEquals("mailto:bongbono.dev@gmail.com?subject=WakeRidge 문의&body=\n\n\nWakeRidge v1.1.1, Android 14", Uri.decode(i.dataString))
             @Suppress("DEPRECATION") a.onBackPressed(); assertTrue("오픈소스 정보" in texts(a.window.decorView))
         }
     }
@@ -471,10 +471,10 @@ class ScreensTest {
     /** 홈 화면에서 실제로 누르는 길 그대로: 위젯 그림을 누르면 서비스가 켜지고, 그 서비스가 집에 두는 폰을 거쳐 PC에 전한다. */
     private inner class Home(var on: Boolean = true, val after: Home.(String) -> Unit) {
         val asked = java.util.Collections.synchronizedList(mutableListOf<String>())
-        @Volatile var canceled = false; @Volatile var awake = false; @Volatile var left = -1
+        @Volatile var canceled = false; @Volatile var awake = false; @Volatile var left = -1; @Volatile var slow = 0L
         val port = java.net.ServerSocket(0).use { it.localPort }
         val server = app.pcpower.core.RelayServer({ mapOf("pc" to link.room) }, port) { _, path, _ ->
-            if (path != "/status") { asked += path; after(path) }
+            if (path != "/status") { asked += path; after(path) } else Thread.sleep(slow)
             org.json.JSONObject().put("on", on).put("mode", "sleep").put("canceled", canceled).put("awake", awake).put("left", left)
         }
         val id: Int; val shown = mutableListOf<String>()
@@ -494,8 +494,8 @@ class ScreensTest {
             assertNotNull(org.robolectric.Shadows.shadowOf(s).lastForegroundNotification)
         }
         /** 원래 모습으로 돌아올 때까지 지나간 글 */
-        fun follow(until: Set<String> = setOf("켜짐", "꺼짐", "안 꺼졌어요")): List<String> {
-            val end = System.currentTimeMillis() + 10_000; var begun = false
+        fun follow(until: Set<String> = setOf("켜짐", "꺼짐", "안 꺼졌어요"), within: Long = 10_000): List<String> {
+            val end = System.currentTimeMillis() + within; var begun = false
             while (System.currentTimeMillis() < end) {
                 org.robolectric.shadows.ShadowLooper.idleMainLooper()
                 val t = state(); if (t != shown.lastOrNull()) shown += t
@@ -558,6 +558,36 @@ class ScreensTest {
         h.press(); assertEquals("안 꺼졌어요", h.follow().last()); assertEquals("집에 두는 폰이 응답하지 않아요", store.widgetSeen("pc").why)
     }
 
+    /** 연결이 늦으면 10초쯤에 그만두고, 뒤늦게 답이 와도 끄지 않는다. */
+    @Test fun widgetGivesUpWhenSlow() {
+        val h = Home { }; h.slow = 12_000
+        try {
+            val from = System.currentTimeMillis(); h.press(); assertEquals("안 꺼졌어요", h.follow(within = 14_000).last())
+            assertTrue(System.currentTimeMillis() - from in 9_000..12_000); assertEquals("연결이 늦어서 보내지 않았어요. 다시 눌러 주세요.", store.widgetSeen("pc").why)
+            Thread.sleep(3000); assertEquals(emptyList<String>(), h.asked)
+        } finally { h.server.stop() }
+    }
+
+    /** 집에 두는 폰은 밖에서 연결이 끊기면 그대로 알리고, 누르면 할 일을 말해 준다. */
+    @Test fun lostOutside() {
+        store.role = Role.HOME; store.add(link.copy(home = true)); store.relay = true; relay(RelayService.State.LOST, "https://a.example")
+        val t = shoot("59-lost") { apply(it, true) }
+        assertTrue(t, "밖에서 연결이 끊겼어요" in t && "앱을 지우지 마세요" in t && "왜 안 될까요?" in t && "다시 시도" in t && "충전기에 꽂아 두세요" !in t)
+        org.robolectric.shadows.ShadowAlertDialog.reset()
+        shoot("x") { a -> press(a, "왜 안 될까요?"); for (i in 1..240) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); if (org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog() != null) break; Thread.sleep(50) } }
+        val d = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()!!; val m = org.robolectric.Shadows.shadowOf(d).message.toString().replace("\u2060", ""); assertTrue(m, "인터넷" in m || "와이파이" in m || "Tailscale" in m)
+        store.language = "en"; val e = shoot("60-lost-english") { apply(it, true) }; assertFalse(e, Regex("[가-힣]").containsMatchIn(e.replace("거실 PC", "").replace("서랍 폰", "")))
+    }
+
+    /** 공식 상태에 문제가 있다고 나올 때만 장애라고 하고, 알 수 없으면 알 수 없는 대로 할 일을 말한다. */
+    @Test fun outageIsToldOnlyWhenOfficial() {
+        store.role = Role.CARRY; store.add(link.copy(host = "127.0.0.1", port = 9, relays = listOf("http://127.0.0.1:1"), battery = 90))
+        fun ask(trouble: Boolean?): Pair<String, List<String>> { val said = ArrayList<String>(); return Why(ctx, store, "pc") { trouble }.check { w, g -> said += (if (g) "O " else "X ") + w }.todo to said }
+        ask(true).let { (t, s) -> assertTrue(t, "Tailscale에 문제가 생겼어요" in t && "앱을 지우지 마세요" in t && "와이파이" !in t); assertTrue("$s", "X Tailscale" in s) }
+        ask(false).let { (t, s) -> assertTrue(t, "와이파이에 연결돼 있는지" in t && "방금 생긴 Tailscale 장애일 수도" in t); assertTrue("$s", "O Tailscale" in s) }
+        ask(null).let { (t, s) -> assertTrue(t, "와이파이에 연결돼 있는지" in t && "Tailscale" !in t); assertTrue("$s", s.none { "Tailscale" in it }) }
+    }
+
     /** 로그인한 뒤에는 기다리면 된다는 것을 알려 주고, 오래 걸리면 다시 시도할 수 있다. */
     @Test fun waitingAfterLogin() {
         store.role = Role.HOME; store.add(link.copy(home = true)); store.relay = true
@@ -589,12 +619,12 @@ class ScreensTest {
         store.role = Role.CARRY; store.add(link); store.seen = "0.1.1"
         fun told(): String? { org.robolectric.shadows.ShadowAlertDialog.reset(); shoot("x"); return org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()?.let { texts(it.window!!.decorView).joinToString("\n") } }
         val t = told()!!
-        assertTrue(t, "v1.1.0" in t.lines() && "고쳤어요" in t.lines() && "확인" in t.lines() && "v1.0.2" !in t); assertNull(told())
+        assertTrue(t, "v1.1.1" in t.lines() && "고쳤어요" in t.lines() && "확인" in t.lines() && "v1.1.0" !in t); assertNull(told())
         picture("40-changes"); store.theme = "dark"; picture("41-changes-dark"); store.language = "en"; picture("42-changes-english")
     }
 
     @Test fun newerVersionIsFound() {
-        store.add(link.copy(version = "1.1.1")); assertEquals(1, Net.older(RuntimeEnvironment.getApplication(), store).size)
+        store.add(link.copy(version = "1.1.2")); assertEquals(1, Net.older(RuntimeEnvironment.getApplication(), store).size)
         store.edit("pc") { it.copy(version = "0.1.10") }; assertEquals(0, Net.older(RuntimeEnvironment.getApplication(), store).size)
         store.edit("pc") { it.copy(version = "0.1.1") }; assertEquals(0, Net.older(RuntimeEnvironment.getApplication(), store).size)
     }
@@ -635,7 +665,7 @@ class ScreensTest {
     private fun tap(a: MainActivity, label: String) { var v = find(a, label); while (!v.isClickable) v = v.parent as View; v.performClick(); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
 
     @Test fun usageHistory() {
-        store.role = Role.HOME; store.relay = true; store.add(link.copy(home = true, version = "1.1.0")); relay(RelayService.State.READY, "https://a.example")
+        store.role = Role.HOME; store.relay = true; store.add(link.copy(home = true, version = "1.1.1")); relay(RelayService.State.READY, "https://a.example")
         val d = History.watch(RuntimeEnvironment.getApplication()).diary; val t = System.currentTimeMillis(); val by = app.pcpower.core.By("pc", "작업실 PC")
         d.add("pc", app.pcpower.core.Event(t - 1000, "on", app.pcpower.core.By("phone", "내 폰"))); d.add("pc", app.pcpower.core.Event(t - 86_400_000, "on", by, "none")); d.add("pc", app.pcpower.core.Event(t - 86_500_000, "sleep", app.pcpower.core.By("ai", "Claude"))); d.add("pc", app.pcpower.core.Event(t - 3 * 86_400_000L, "shutdown", app.pcpower.core.By("self")))
         val s = shoot("55-history") { pressRow(it, "거실 PC"); tap(it, "사용 이력"); until(it, "이력 지우기") }
@@ -643,7 +673,7 @@ class ScreensTest {
     }
 
     @Test @Config(qualifiers = "en-w393dp-h800dp-xhdpi") fun usageHistoryInEnglish() {
-        store.role = Role.HOME; store.relay = true; store.add(link.copy(home = true, version = "1.1.0")); relay(RelayService.State.READY, "https://a.example")
+        store.role = Role.HOME; store.relay = true; store.add(link.copy(home = true, version = "1.1.1")); relay(RelayService.State.READY, "https://a.example")
         History.watch(RuntimeEnvironment.getApplication()).diary.add("pc", app.pcpower.core.Event(System.currentTimeMillis() - 1000, "on", app.pcpower.core.By("local")))
         val s = shoot("56-history-english") { call(it, "go", "history", "pc"); until(it, "Delete history") }; assertFalse(s, Regex("[가-힣]").containsMatchIn(s.replace("거실 PC", "")))
     }

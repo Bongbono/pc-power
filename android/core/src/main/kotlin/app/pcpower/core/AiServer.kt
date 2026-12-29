@@ -184,7 +184,7 @@ class AiServer(
     }
 
     private fun plain(h: String?) = if (h != null && h.startsWith("=?base64?") && h.endsWith("?=")) String(Base64.getDecoder().decode(h.drop(9).dropLast(2))) else h
-    private fun me() = JSONObject().put("name", "pc-power").put("title", NAME).put("version", version)
+    private fun me() = JSONObject().put("name", "wakeridge").put("title", NAME).put("version", version)
     private fun error(id: Any?, code: Int, message: String, http: Int = 400, data: JSONObject? = null) =
         json(JSONObject().put("jsonrpc", "2.0").put("id", id ?: JSONObject.NULL).put("error", JSONObject().put("code", code).put("message", message).put("data", data)), http)
 
@@ -219,10 +219,10 @@ class AiServer(
     }
 
     private fun far(p: Peer) = object : Target(p.id, p.name, p.place.name, p.mode) {
-        private fun ask(path: String, body: String = "") = RelayClient(p.relays, p.key).ask(path, body)
+        private fun ask(path: String, body: String = "", until: Long = 0) = RelayClient(p.relays, p.key).ask(path, body, until)
         override fun look(): Mode? = ask("/status").let { if (it.optBoolean("on")) Mode.of(it.optString("mode")) ?: mode else null }
         override fun wake(by: By) { ask("/wake", by.body()) }
-        override fun off(mode: Mode, body: String) { ask("/do/${mode.id}", body) }
+        override fun off(mode: Mode, body: String) { ask("/do/${mode.id}", body, System.currentTimeMillis() + 15_000) }
     }
 
     private fun call(ai: Ai, tool: String, wanted: String): JSONObject {

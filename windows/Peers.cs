@@ -174,20 +174,31 @@ namespace PcPower
 
         // ---- 집에 두는 폰을 거쳐 묻기 ----
 
+        /// 집에 두는 폰의 시계가 이 PC보다 얼마나 빠른지
+        static readonly System.Collections.Concurrent.ConcurrentDictionary<string, long> clocks = new System.Collections.Concurrent.ConcurrentDictionary<string, long>();
+
         /// 폰의 앱(Relay.kt)과 같은 방법으로 잠근다. 인터넷을 거쳐도 내용을 볼 수 없다.
-        public static Dictionary<string, object> Relay(Peer p, string path, string body = "")
+        /// within을 주면 그 시간(ms)이 지난 뒤에 닿은 요청은 집에 두는 폰이 하지 않는다. 한참 뒤에 갑자기 꺼지지 않게 한다.
+        public static Dictionary<string, object> Relay(Peer p, string path, string body = "", int within = 0)
         {
+            long till = Server.NowMs() + within;
+            // 그 폰의 시계를 아직 모르면 먼저 묻는다.
+            if (within > 0 && !clocks.ContainsKey(p.KeyId)) try { Relay(p, "/now"); } catch (Refused e) when (e.Message == "not_found") { }
+            if (within > 0 && Server.NowMs() > till) throw new Silent("너무 늦음");
             var key = Util.Unhex(Util.Hmac(p.Key, "seal"));
             long offset = 0;
             for (int go = 0; ; go++)
             {
                 var id = Util.RandomHex(12);
-                var sealed_ = Convert.ToBase64String(Gcm.Seal(key, "to-relay", new JavaScriptSerializer().Serialize(new Dictionary<string, object> { ["id"] = id, ["t"] = Server.NowMs() + offset, ["do"] = path, ["body"] = body })));
+                var ask = new Dictionary<string, object> { ["id"] = id, ["t"] = Server.NowMs() + offset, ["do"] = path, ["body"] = body };
+                if (within > 0 && clocks.TryGetValue(p.KeyId, out var fast)) ask["till"] = till + fast;
+                var sealed_ = Convert.ToBase64String(Gcm.Seal(key, "to-relay", new JavaScriptSerializer().Serialize(ask)));
                 byte[] raw;
                 try { raw = Convert.FromBase64String(Post(p.Relays, sealed_)); } catch (FormatException) { throw new Silent("답을 읽을 수 없음"); }
                 var text = Gcm.Open(key, "to-phone", raw);
                 var o = text == null ? null : Json(text);
                 if (o == null || !o.TryGetValue("re", out var re) || re as string != id) throw new Silent("답을 읽을 수 없음");
+                if (o.TryGetValue("now", out var now)) clocks[p.KeyId] = Convert.ToInt64(now) - Server.NowMs();
                 var why = o.TryGetValue("error", out var w) ? w as string ?? "" : "";
                 if (why == "") return o;
                 if (why != "clock" || go > 0) throw new Refused(why);
@@ -464,7 +475,7 @@ namespace PcPower
         {
             var mode = Power.IsMode(p.Mode) ? p.Mode : "sleep";
             if (near.TryGetValue(p.Id, out var at)) try { PeerTalk.Direct(at, p, "POST", "/peer/do/" + mode); return; } catch (PeerTalk.Silent) { }
-            PeerTalk.Relay(p, "/do/" + mode);
+            PeerTalk.Relay(p, "/do/" + mode, "", 15000);
         }
 
         // ---- 맡아 둔 일 ----

@@ -31,6 +31,9 @@ class Remote(
 ) {
     private fun relay(): RelayClient? = load()?.takeIf { !isRelay && it.relays.isNotEmpty() }?.let { RelayClient(it.relays, it.room) }
 
+    /** 0이 아니면, 집에 두는 폰을 거치는 일은 이 시각까지만 기다린다. 넘으면 하지 않고 Refused("late") */
+    var until = 0L
+
     /** PC에 직접 요청한다. 닿지 않으면 null. 공유기가 PC 주소를 바꿨으면 새 주소를 찾는다. */
     private fun <T> onPc(block: (Client, Link) -> T): T? {
         val client = direct ?: return null
@@ -98,8 +101,8 @@ class Remote(
         val relay = relay()
         if (!askRelay || relay == null) return null
         return try {
-            val s = relay.ask("/status")
-            names(s)?.let { relay.ask("/names", it.toString()) }
+            val s = relay.ask("/status", until = until)
+            names(s)?.let { n -> try { relay.ask("/names", n.toString(), until) } catch (e: Refused) { if (e.reason != "late") throw e } }
             if (s.has("battery")) edit { it.copy(battery = s.getInt("battery"), charging = s.optBoolean("charging", true), cable = s.optString("cable"), alone = s.optBoolean("alone")) }
             read(s, s.getBoolean("on"), true)
         } catch (e: IOException) { missed(e) } catch (e: Refused) { if (e.reason == "not_paired") missed(e) else throw e }
@@ -111,7 +114,7 @@ class Remote(
     /** /do/sleep, /do/hibernate, /do/shutdown, /do/restart, /mode/... */
     fun send(path: String) {
         if (sendDirect(path)) return
-        (relay() ?: throw IOException("PC에 닿지 않아요")).ask(path, mine())
+        (relay() ?: throw IOException("PC에 닿지 않아요")).ask(path, mine(), until)
     }
 
     /** 집에 두는 폰을 거칠 때, 사용 이력에 적을 이 폰의 이름 */

@@ -51,10 +51,10 @@ if sys.argv[2:] == ["peers"]:  # 다른 장소의 PC를 이 PC의 창에서 켜�
     class Desk(http.server.BaseHTTPRequestHandler):
         def do_POST(self):
             raw = base64.b64decode(self.rfile.read(int(self.headers["Content-Length"]))); o = json.loads(lock.decrypt(raw[:12], raw[12:], b"to-relay"))
-            if o["do"] != "/status": asked.append(o["do"])
+            if o["do"] not in ("/status", "/now"): asked.append(o["do"])
             if o["do"] == "/wake": pc["on"] = True
             if o["do"] == "/do/sleep": pc["on"] = False
-            iv = os.urandom(12); out = base64.b64encode(iv + lock.encrypt(iv, json.dumps(dict(pc, re=o["id"])).encode(), b"to-phone"))
+            iv = os.urandom(12); out = base64.b64encode(iv + lock.encrypt(iv, json.dumps(dict(pc, re=o["id"], now=int(time.time() * 1000))).encode(), b"to-phone"))
             self.send_response(200); self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out)
         def log_message(self, *a): pass
     desk = http.server.ThreadingHTTPServer(("127.0.0.1", 47999), Desk); threading.Thread(target=desk.serve_forever, daemon=True).start()

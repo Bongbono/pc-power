@@ -1,11 +1,8 @@
-v1.1.0
-
-New
-History shows who turned the PC on or off, and when.
-When something fails, tap "Why isn't it working?" to see what to do.
+v1.1.1
 
 Fixed
-Connecting could fail right after you allowed a phone.
-Connection requests can no longer keep popping up.
-Connection info on your phone is now locked with Android's secure key storage.
-Wrong PC info no longer stops the app.
+After a router restart, the outside connection could stay down for a long time.
+The home phone now notices when the outside connection is lost and reconnects by itself.
+On a slow connection, the PC no longer turns off long after you tapped.
+If one Tailscale server stops, the app connects through another one sooner.
+"Why isn't it working?" now also checks for a Tailscale outage.

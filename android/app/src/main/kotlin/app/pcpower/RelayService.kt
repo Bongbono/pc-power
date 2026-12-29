@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.net.ConnectivityManager
+import android.net.LinkProperties
 import android.net.Network
 import android.net.wifi.WifiManager
 import android.os.Build
@@ -18,8 +19,10 @@ import app.pcpower.core.AiServer
 import app.pcpower.core.Crypto
 import app.pcpower.core.Desk
 import app.pcpower.core.Others
+import app.pcpower.core.Pulse
 import app.pcpower.core.RELAY_PORT
 import app.pcpower.core.Refused
+import app.pcpower.core.RelayClient
 import app.pcpower.core.RelayServer
 import app.pcpower.core.objects
 import app.pcpower.tailnet.Host
@@ -30,6 +33,7 @@ import java.io.File
 import java.io.IOException
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 
 /** 중계폰에서 계속 돌며, 밖의 메인폰이 보낸 요청을 집 안의 PC로 전한다. */
@@ -39,6 +43,10 @@ class RelayService : Service() {
     private lateinit var server: RelayServer
     private val others by lazy { Others({ store.others }, { store.others = it }) }
     private var node: Node? = null
+    /** 껐다 켜는 중인 예전 내장 Tailscale */
+    private var closing: Thread? = null
+    private val pulse = Pulse()
+    private var beat: ScheduledFuture<*>? = null
     /** PC마다 마지막으로 알린 문제. PC가 다시 시작하면 잊으므로 가끔 다시 알린다. */
     @Volatile private var ended = false
     /** 로그인이나 허용을 하는 중이었으면 참. 끝났을 때 한 번 알린다. */
@@ -51,7 +59,13 @@ class RelayService : Service() {
     private val onNetwork = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) = changed()
         override fun onLost(network: Network) = changed()
-        private fun changed() { later { node?.networkChanged(Net.defaultInterface(this@RelayService)) } }
+        // 이어졌다는 알림은 주소가 붙기 전에 올 수 있다. 그때 한 번만 알리면 밖의 연결이 몇 분 동안 돌아오지 않으므로, 주소가 바뀔 때마다 다시 알린다.
+        private var seen = ""
+        override fun onLinkPropertiesChanged(network: Network, now: LinkProperties) {
+            val key = "$network ${now.interfaceName} ${now.linkAddresses.map { it.toString() }.sorted()}"
+            if (key != seen) { seen = key; changed() }
+        }
+        private fun changed() { later { node?.networkChanged(Net.defaultInterface(this@RelayService)); if (made()) look(15) } }
     }
     private val host = object : Host {
         override fun interfaces() = Net.interfaces()
@@ -60,6 +74,9 @@ class RelayService : Service() {
             val s = State.entries.first { it.name.equals(state, true) }
             if (s == State.LOGIN || s == State.ENABLE) settingUp = true
             if (s == State.LOGIN && store.loggedIn && status.first != State.LOGIN) tellUser(EXPIRED, L("밖에서 PC를 켤 수 없어요"), L("눌러서 다시 로그인해 주세요."), "")
+            // 끊긴 것을 고치느라 껐다 켜는 중이면 처음 준비하는 것처럼 보이지 않게 한다. 주소가 바뀌었으면 처음부터 확인한다.
+            val (now, address) = status
+            if (now == State.LOST && (s == State.STARTING || s == State.ADDRESS || s == State.CHECK && detail == address)) { if (s == State.CHECK) later { look(5) }; return }
             if (s == State.ADDRESS && waitingSince == 0L) waitingSince = System.currentTimeMillis()
             report(s, detail)
             if (s == State.CHECK) later { probe(detail, 5) } else if (state != "starting") later(::check)
@@ -99,7 +116,8 @@ class RelayService : Service() {
             val home = File(filesDir, "tailnet")
             // 이미 로그인한 폰은 주소가 바뀌지 않게 예전 이름을 그대로 쓴다.
             val name = store.nodeName ?: (if (home.list().isNullOrEmpty()) "home-" + Crypto.randomHex(4) else "pc-power-relay").also { store.nodeName = it }
-            node = Tailnet.start(home.apply { mkdirs() }.path, name, "127.0.0.1:$RELAY_PORT", Net.defaultInterface(this), host)
+            start = { Tailnet.start(home.apply { mkdirs() }.path, name, "127.0.0.1:$RELAY_PORT", Net.defaultInterface(this), host) }
+            node = start()
         }
         worker.scheduleWithFixedDelay(::check, 0, 60, TimeUnit.SECONDS)
     }
@@ -118,15 +136,10 @@ class RelayService : Service() {
      */
     private fun probe(url: String, wait: Long) {
         if (ended || status != State.CHECK to url) return
-        val open = try {
-            (java.net.URI(url).toURL().openConnection() as java.net.HttpURLConnection).run {
-                connectTimeout = 8000; readTimeout = 8000
-                try { responseCode == 404 } finally { disconnect() }
-            }
-        } catch (e: IOException) { false }
-        if (!open) { check(); try { worker.schedule({ probe(url, minOf(wait * 2, 30)) }, wait, TimeUnit.SECONDS) } catch (e: RejectedExecutionException) { }; return }
+        if (!RelayClient.reaches(url)) { check(); try { worker.schedule({ probe(url, minOf(wait * 2, 30)) }, wait, TimeUnit.SECONDS) } catch (e: RejectedExecutionException) { }; return }
         report(State.READY, url)
         waitingSince = 0
+        pulse.seen(true, true); look(600)
         store.loggedIn = true
         getSystemService(NotificationManager::class.java).cancel(EXPIRED)
         check()
@@ -137,6 +150,40 @@ class RelayService : Service() {
         val m = getSystemService(NotificationManager::class.java)
         m.createNotificationChannel(NotificationChannel("ready", L("준비 완료 알림"), NotificationManager.IMPORTANCE_DEFAULT))
         m.notify(2, note(K("밖에서 쓸 준비가 됐어요."), "ready"))
+    }
+
+    private lateinit var start: () -> Node
+
+    /** 밖에서 쓸 준비를 마친 적이 있어, 끊겼는지 볼 때인지 */
+    private fun made() = status.first == State.READY || status.first == State.LOST
+
+    private fun look(wait: Long) { beat?.cancel(false); beat = try { worker.schedule(::listen, wait, TimeUnit.SECONDS) } catch (e: RejectedExecutionException) { null } }
+
+    /** 준비를 마친 뒤에도 밖에서 열리는지 가끔 보고, 끊겼으면 다시 잇는다. 끊긴 동안에는 화면과 PC에 사실대로 알린다. */
+    private fun listen() {
+        if (ended || !made()) return
+        val url = status.second
+        val open = RelayClient.reaches(url)
+        if (ended || !made() || status.second != url) return // 보는 사이에 로그인이 끝났을 수 있다.
+        val step = pulse.seen(open, Net.online(this))
+        look(step.next)
+        val was = status.first
+        val now = if (open) State.READY else if (step.lost) State.LOST else was
+        if (now != was) { report(now, url); check() }
+        when (step.mend) {
+            Pulse.Mend.NONE -> {}
+            // 장치가 없어졌다가 돌아왔다고 알리면 바깥 연결을 새로 맺는다.
+            Pulse.Mend.NUDGE -> { node?.networkChanged(""); Thread.sleep(2000); node?.networkChanged(Net.defaultInterface(this)) }
+            Pulse.Mend.RESTART -> restart()
+        }
+    }
+
+    /** 로그인은 그대로 두고 내장 Tailscale만 껐다 켠다. 예전 것이 다 꺼지기 전에는 새로 켜지 않는다. */
+    private fun restart() {
+        val old = closing ?: Thread { node?.stop() }.also { closing = it; it.start() }
+        old.join(20_000)
+        if (old.isAlive || ended) return
+        closing = null; node = start()
     }
 
     /** PC에 이 폰의 주소를 알린다. PC는 연결된 메인폰들에 주소를 전한다. 설정이 지워졌거나 주소가 바뀌어도 여기서 맞춰진다. */
@@ -160,7 +207,7 @@ class RelayService : Service() {
             r.deliver()
             val problem = if (state == State.READY) "" else describe(state, address)
             if (problem != told[pc] && r.sendDirect("/relay/problem", problem)) told[pc] = problem
-            if ((state == State.READY || state == State.CHECK) && store.link(pc)?.relays != listOf(address)) r.sendDirect("/relay/on", JSONArray(listOf(address)).toString())
+            if ((state == State.READY || state == State.CHECK || state == State.LOST) && store.link(pc)?.relays != listOf(address)) r.sendDirect("/relay/on", JSONArray(listOf(address)).toString())
         } catch (e: Refused) { } catch (e: IOException) { } // 연결이 해제된 PC는 앱 화면에 표시된다.
     }
 
@@ -218,6 +265,7 @@ class RelayService : Service() {
         State.ENABLE -> K("Tailscale에서 허용을 한 번 눌러 주세요")
         State.ADDRESS, State.CHECK -> K("밖에서 연결할 준비를 하고 있어요. 보통 5분 안에 끝나요.")
         State.READY -> K("밖에서 오는 요청을 기다리고 있어요")
+        State.LOST -> K("밖에서 연결이 끊겨서 다시 연결하고 있어요")
         State.ERROR -> detail.take(150)
     }
 
@@ -236,8 +284,8 @@ class RelayService : Service() {
         super.onDestroy()
     }
 
-    /** ADDRESS: 로그인이 끝나 주소와 인증서를 만드는 중. CHECK: 그 주소가 밖에서 열리는지 확인하는 중 */
-    enum class State { STARTING, LOGIN, ENABLE, ADDRESS, CHECK, READY, ERROR }
+    /** ADDRESS: 로그인이 끝나 주소와 인증서를 만드는 중. CHECK: 그 주소가 밖에서 열리는지 확인하는 중. LOST: 준비를 마친 뒤에 끊겨서 다시 잇는 중 */
+    enum class State { STARTING, LOGIN, ENABLE, ADDRESS, CHECK, READY, LOST, ERROR }
 
     companion object {
         private const val EXPIRED = 4

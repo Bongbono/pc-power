@@ -19,6 +19,9 @@ import java.net.SocketException
 import org.json.JSONArray
 import org.json.JSONObject
 
+/** 끄기를 누른 뒤 이만큼 안에 전하지 못하면 그만둔다. */
+const val SOON = 10_000L
+
 object Net {
     @Suppress("DEPRECATION") // VPN이 켜져 있어도 와이파이를 찾으려면 모든 네트워크를 봐야 한다.
     private fun wifi(context: Context): Pair<ConnectivityManager, Network>? {
@@ -67,6 +70,17 @@ object Net {
         }
         return subnets + all
     }
+
+    /** 이 폰이 인터넷에 이어져 있으면 참 */
+    fun online(context: Context): Boolean = context.getSystemService(ConnectivityManager::class.java).let { cm -> cm.getNetworkCapabilities(cm.activeNetwork ?: return false)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true }
+
+    /** Tailscale의 공식 상태에 문제가 있다고 나오면 참. 알 수 없으면 null. "왜 안 될까요?"를 눌렀을 때만 묻는다. */
+    fun tailscaleTrouble(): Boolean? = try {
+        (java.net.URL("https://status.tailscale.com/api/v2/summary.json").openConnection() as java.net.HttpURLConnection).run {
+            connectTimeout = 5000; readTimeout = 5000; setRequestProperty("User-Agent", "WakeRidge")
+            try { if (responseCode == 200) app.pcpower.core.Pulse.trouble(inputStream.use { String(it.readBytes()) }) else null } finally { disconnect() }
+        }
+    } catch (e: java.io.IOException) { null }
 
     /** 데이터 요금이 들지 않는 인터넷에 연결돼 있으면 참 */
     fun unmetered(context: Context): Boolean {

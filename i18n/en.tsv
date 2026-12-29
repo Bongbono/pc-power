@@ -693,3 +693,11 @@ PC에서 직접	On the PC
 {0} 취소	{0} canceled
 {0} 실패	{0} failed
 PC 정보에 문제가 있어요	There's a problem with the PC info
+연결이 늦어요	The connection is slow
+연결이 늦어서 보내지 않았어요. 다시 눌러 주세요.	The connection was too slow, so nothing was sent. Please tap again.
+밖에서 연결이 끊겨서 다시 연결하고 있어요	The outside connection was lost. Reconnecting
+밖에서 연결이 끊겼어요	The outside connection was lost
+다시 연결하고 있어요. 앱을 지우지 마세요. 집 와이파이에서는 그대로 쓸 수 있어요.	Reconnecting. Please don't delete the app. It still works on your home Wi-Fi.
+밖에서 연결해 주는 Tailscale에 문제가 생겼어요. 기다리면 돌아와요. 앱을 지우지 마세요.	Tailscale, the service that connects you from outside, is having a problem. It will come back if you wait. Please don't delete the app.
+방금 생긴 Tailscale 장애일 수도 있어요. 그대로 안 되면 조금 뒤에 다시 해 보세요.	It could also be a new Tailscale outage. If it still fails, try again a little later.
+인터넷이 되는지 확인해 주세요. 방금 생긴 Tailscale 장애일 수도 있어요.	Check that the internet is working. It could also be a new Tailscale outage.
