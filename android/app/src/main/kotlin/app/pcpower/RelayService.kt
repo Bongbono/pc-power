@@ -83,9 +83,10 @@ class RelayService : Service() {
             .createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "pcpower:relay").apply { acquire() }
         getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(onNetwork)
         val book = Ais.book(this)
-        val ai = AiServer(book, Ais::url, Net.version(this), { store.links }, { Net.remote(this, store, it) }, others::of) { lang, text -> Words.inLanguage(this, lang, text) }
+        val watch = History.watch(this)
+        val ai = AiServer(book, Ais::url, Net.version(this), { store.links }, { Net.remote(this, store, it) }, others::of, watch::wake) { lang, text -> Words.inLanguage(this, lang, text) }
         val desk = Desk({ store.links }, { Net.remote(this, store, it) }, book, others, { store.phoneId }, { store.me },
-            find = { id -> Net.lan(this)?.discover(1500) { it.id == id }?.find { it.id == id } }, add = { store.add(it); later(::check) }, drop = store::remove)
+            find = { id -> Net.lan(this)?.discover(1500) { it.id == id }?.find { it.id == id } }, add = { store.add(it); later(::check) }, drop = store::remove, watch)
         server = RelayServer(desk::rooms, web = ai::serve, poked = ::poked, handle = desk::serve)
         Ais.changed = ::aiChanged
         try { server.start() } catch (e: IOException) { report(State.ERROR, K("집에 두는 폰을 시작하지 못했어요") + ": ${e.message}"); stopSelf(); return }
@@ -143,6 +144,7 @@ class RelayService : Service() {
         if (++rounds % 5 == 0) told.clear()
         for (pc in store.links) { tell(pc.id); tellAis(pc.id) }
         others.tidy(store.links)
+        History.watch(this).diary.tidy(store.links.map { it.id }.toSet())
         try { Updater.quietly(this, store) } catch (e: IOException) { } // 다음 차례에 다시 받는다.
         // 한 PC에서 바꾼 장소 이름을 같은 집의 다른 PC에도 전한다. 다음 차례에 PC로 간다.
         val place = store.links.map { it.place }.maxByOrNull { it.at } ?: return
@@ -153,7 +155,8 @@ class RelayService : Service() {
         val (state, address) = status
         try {
             val r = Net.remote(this, store, pc)
-            r.direct() ?: return // 1분마다 보내는 소식도 겸한다.
+            val s = r.direct() ?: return // 1분마다 보내는 소식도 겸한다.
+            History.watch(this).pull(pc, s.optString("diary"))
             r.deliver()
             val problem = if (state == State.READY) "" else describe(state, address)
             if (problem != told[pc] && r.sendDirect("/relay/problem", problem)) told[pc] = problem
@@ -177,8 +180,11 @@ class RelayService : Service() {
         val now = System.currentTimeMillis()
         if (now - pokedAt < 1000) return
         pokedAt = now
-        later { for (pc in store.links) tellAis(pc.id) }
+        later { for (pc in store.links) { look(pc.id); tellAis(pc.id) } }
     }
+
+    /** PC가 곧 꺼진다고 알렸을 수 있다. 꺼지기 전에 사용 이력을 받아 둔다. */
+    private fun look(pc: String) { try { Net.remote(this, store, pc).direct()?.let { History.watch(this).pull(pc, it.optString("diary")) } } catch (e: Refused) { } catch (e: IOException) { } }
 
     /** PC에 연결된 AI 목록을 알리고, PC에서 누른 일을 받아 온다. 받아 온 일은 여기서 하고, 다음에 알리는 목록으로 PC가 끝난 것을 안다. */
     private fun tellAis(pc: String) {

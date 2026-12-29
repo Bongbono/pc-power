@@ -111,8 +111,11 @@ class Remote(
     /** /do/sleep, /do/hibernate, /do/shutdown, /do/restart, /mode/... */
     fun send(path: String) {
         if (sendDirect(path)) return
-        (relay() ?: throw IOException("PC에 닿지 않아요")).ask(path)
+        (relay() ?: throw IOException("PC에 닿지 않아요")).ask(path, mine())
     }
+
+    /** 집에 두는 폰을 거칠 때, 사용 이력에 적을 이 폰의 이름 */
+    private fun mine() = By("phone", me()?.name.orEmpty()).body()
 
     /** PC에 글을 전한다. PC에 바로 닿지 않으면 집에 두는 폰이 맡아 두었다가 PC가 켜지면 전한다. */
     fun give(path: String, body: String) { if (!sendDirect(path, body)) (relay() ?: throw IOException("PC에 닿지 않아요")).ask(path, body) }
@@ -146,7 +149,7 @@ class Remote(
         var failure: IOException? = null
         if (lan != null) try { lan.wake(pc.macs); sent = true } catch (e: IOException) { failure = e }
         val relay = relay()
-        if (relay != null) try { relay.ask("/wake"); return true } catch (e: IOException) { failure = e } catch (e: Refused) { if (!sent) throw e } // 함께 쓰는 열쇠가 바뀐 것을 이 폰만 모를 수 있다. 집 안의 신호로도 켜진다.
+        if (relay != null) try { relay.ask("/wake", mine()); return true } catch (e: IOException) { failure = e } catch (e: Refused) { if (!sent) throw e } // 함께 쓰는 열쇠가 바뀐 것을 이 폰만 모를 수 있다. 집 안의 신호로도 켜진다.
         if (sent) return false
         throw failure ?: IOException("집 밖에서 켜려면 집에 두는 폰이 필요해요")
     }
@@ -158,6 +161,9 @@ class Remote(
             if (done) edit { if (it.parcels[name] == parcel) it.copy(parcels = it.parcels - name) else it }
         }
     }
+
+    /** 지금 전하지 못하면 맡아 두었다가 PC가 켜지면 전한다. */
+    fun giveLater(name: String, path: String, body: String) { if (!(try { sendDirect(path, body) } catch (e: Refused) { true })) keep(name, path, body) }
 
     private fun keep(name: String, path: String, body: String): JSONObject {
         edit { it.copy(parcels = (it.parcels - name + (name to "$path\n$body")).entries.toList().takeLast(20).associate { e -> e.key to e.value }) }
@@ -189,7 +195,7 @@ class Remote(
             }
             path == "/names" -> { rename(JSONObject(body)); try { direct() } catch (e: Refused) { }; JSONObject() }
             path == "/wake" -> { (lan ?: throw IOException("와이파이에 연결되어 있지 않아요")).wake(load()!!.macs); JSONObject() }
-            ALLOWED.matches(path) -> { if (!sendDirect(path)) throw IOException("PC에 닿지 않아요"); JSONObject() }
+            ALLOWED.matches(path) -> { if (!sendDirect(path, if (path.startsWith("/do/")) By.phone(body).body() else "")) throw IOException("PC에 닿지 않아요"); JSONObject() }
             else -> throw Refused("not_found")
         }
     }

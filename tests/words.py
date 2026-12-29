@@ -9,7 +9,7 @@ for f in files:
     s = open(f, encoding="utf-8").read()
     for k in re.findall(r"\b[LK]\(" + text, s): keys.setdefault(k.replace('\\"', '"'), f)
     for n, line in enumerate(s.split("\n"), 1):  # L로 감싸는 것을 잊은 글
-        if re.match(r"\s*(//|\*|/\*)", line) or "Util.Log(" in line or "Regex(" in line or "CryptographicException(" in line or "WebException(" in line or "Forged(" in line or "said ==" in line or "said.Replace" in line or "Silent(" in line or "InvalidOperationException(\"" in line or 'last = "' in line or "@Suppress" in line or "LanguageLabel" in line or "static string Plain(" in line or "fun label(language" in line: continue
+        if re.match(r"\s*(//|\*|/\*)", line) or "Util.Log(" in line or "Regex(" in line or "CryptographicException(" in line or "WebException(" in line or "Forged(" in line or "said ==" in line or "said.Replace" in line or "Silent(" in line or "InvalidOperationException(\"" in line or 'last = "' in line or "@Suppress" in line or "LanguageLabel" in line or "form(\"" in line or "static string Plain(" in line or "fun label(language" in line: continue
         code = re.sub(r"\b[LK]\(" + text, "", line)
         code = code[:len(re.sub(text, lambda m: "x" * len(m.group()), code).split("//")[0])]
         for m in re.findall(text, code):

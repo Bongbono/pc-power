@@ -97,6 +97,7 @@ namespace PcPower
             clock.Tick += (a, b) => { LookAtWake(); book.Look(); Sync(); };
             Power.Suspended += Slept;
             Microsoft.Win32.SystemEvents.PowerModeChanged += PowerMode;
+            Microsoft.Win32.SystemEvents.SessionEnding += Ending;
             // 끄기로 시험했으면 윈도우가 다시 시작한 뒤에 결과를 묻는다.
             if (config.WakeTest != null) After(5000, TestResult);
             Sync();
@@ -163,6 +164,11 @@ namespace PcPower
         {
             if (!Visible || guide != null) return;
             if (config.Lost) { config.Lost = false; Ask.Tell(this, L("저장된 폰 연결을 열지 못했어요.\n폰을 다시 연결해 주세요.")); }
+            if (config.Bare && !config.BareTold)
+            {
+                config.BareTold = true; config.Save();
+                Ask.Tell(this, L("윈도우가 폰 연결 정보를 잠가 주지 않았어요.\n쓰는 데는 문제가 없지만, 이 PC에 로그인할 수 있는 다른 사람이 연결 정보를 볼 수 있어요.\nPC를 다시 시작하면 다시 잠가 볼게요."));
+            }
             // 처리방침이 생기기 전부터 쓰던 사람에게 묻는다. 동의하지 않고 닫으면 다음에 다시 묻는다.
             if (!config.Agreed)
                 using (var d = new PrivacyDialog(Font, Icon, true)) { d.ShowDialog(this); if (d.Agreed) { config.Agreed = true; config.Save(); } }
@@ -191,6 +197,7 @@ namespace PcPower
             tray.Visible = false;
             Power.Suspended -= Slept;
             Microsoft.Win32.SystemEvents.PowerModeChanged -= PowerMode;
+            Microsoft.Win32.SystemEvents.SessionEnding -= Ending;
             System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged -= Network;
             Microsoft.Win32.SystemEvents.UserPreferenceChanged -= Preference;
             base.OnFormClosing(e);
@@ -258,9 +265,9 @@ namespace PcPower
         }
 
         /// 폰에서 온 요청. PC 앞에 있는 사람이 취소할 수 있게 10초를 센 뒤 실행한다.
-        void Later(string action, string who)
+        void Later(string action, By who)
         {
-            Util.Log(who + "에서 요청: " + action);
+            Util.Log((who.Name == "" ? who.Kind : who.Name) + "에서 요청: " + action);
             if (leaving != null || going) return; // 이미 세고 있다.
             server.Canceled(false); server.StayedAwake(false);
             leaving = new Countdown(Font, Icon, action, who);
@@ -268,10 +275,11 @@ namespace PcPower
             leaving.Done += cancel =>
             {
                 leaving = null;
-                if (!cancel) { TurnOff(action); return; }
+                if (!cancel) { server.Diary.Add(action, who); TurnOff(action); return; }
                 server.Leaving(-1);
                 Util.Log("PC에서 취소: " + action);
                 server.Canceled(true);
+                server.Diary.Add(action, who, "canceled");
             };
             leaving.Show();
         }
@@ -339,6 +347,7 @@ namespace PcPower
                 BeginInvoke((Action)(() =>
                 {
                     awake = !yes;
+                    if (yes) server.Diary.Resumes(); else server.Diary.Stayed();
                     server.Leaving(-1);
                     if (yes) Woke();
                     server.StayedAwake(!yes);
@@ -354,7 +363,10 @@ namespace PcPower
             catch (InvalidOperationException) { } // 그 사이에 프로그램을 끝냈다.
         }
 
-        void PowerMode(object sender, Microsoft.Win32.PowerModeChangedEventArgs e) { if (e.Mode == Microsoft.Win32.PowerModes.Resume && IsHandleCreated) try { BeginInvoke((Action)Woke); } catch (InvalidOperationException) { } }
+        /// 윈도우를 끄거나 다시 시작한다. 로그아웃은 적지 않는다.
+        void Ending(object sender, Microsoft.Win32.SessionEndingEventArgs e) { if (e.Reason == Microsoft.Win32.SessionEndReasons.SystemShutdown) server.Diary.Leaves("shutdown"); }
+
+        void PowerMode(object sender, Microsoft.Win32.PowerModeChangedEventArgs e) { if (e.Mode == Microsoft.Win32.PowerModes.Suspend) server.Diary.Leaves("sleep"); if (e.Mode == Microsoft.Win32.PowerModes.Resume) server.Diary.Resumes(); if (e.Mode == Microsoft.Win32.PowerModes.Resume && IsHandleCreated) try { BeginInvoke((Action)Woke); } catch (InvalidOperationException) { } }
 
         /// 깨어난 시각과, 랜선이 빠진 것으로 보이기 시작한 시각. 꽂혀 있으면 0
         long wokeAt, lostAt;

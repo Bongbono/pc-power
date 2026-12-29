@@ -1,5 +1,5 @@
 #!/bin/bash
-# 사용법: run.sh server|awake|peers|phone  (화면 저장 위치는 OUT). awake는 다른 프로그램이 절전을 막는 PC를 흉내 낸다.
+# 사용법: run.sh server|awake|peers|guard|phone  (화면 저장 위치는 OUT). awake는 다른 프로그램이 절전을 막는 PC를 흉내 낸다.
 # phone은 TESTS="--tests *CoreTest.wholeStory"처럼 골라서 돌릴 수 있다.
 # 윈도우 프로그램을 Mono로 띄우고 확인한다. 전원 명령은 실행하지 않고 기록만 한다.
 cd "$(dirname "$0")"

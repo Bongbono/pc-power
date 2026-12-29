@@ -31,6 +31,8 @@ Connect an AI assistant such as Claude, and turn your PC on and off by chatting.
 
 When there is work to do, the AI can also turn on your PC, do the work, and turn the PC off by itself when it is finished. WakeRidge handles turning the PC on and off.
 
+**You can also set a time.** If your AI supports scheduled tasks, ask it something like "Turn on my PC at 9 a.m. on weekdays." The AI turns on your PC through WakeRidge at that time.
+
 **Only an AI that you allowed can use it.** It connects through MCP, and the connection is complete only after you press Allow on your phone. Through WakeRidge, the AI can only check whether a PC is on, turn it on, and turn it off.
 
 <details>
@@ -60,6 +62,8 @@ Choose a widget for one PC, or the large widget that shows every PC, one per row
 
 - **Turn on one PC from another PC.** PCs connected to the same phone appear in each other's window by themselves. You can block this in Settings.
 - **Choose how to turn off.** Sleep, hibernate or shut down. You can also restart the PC from your phone.
+- **See the history.** Check who turned each PC on or off, and when, for the last 30 days.
+- **Find out what went wrong.** If the PC does not turn on, tap "Why isn't it working?". The app checks things one by one and tells you what to do.
 - **Disconnect a lost phone.** Remove it from all your PCs at once.
 - **Look after the home phone.** When its battery is low, your PC and your phone tell you.
 

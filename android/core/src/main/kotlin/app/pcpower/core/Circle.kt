@@ -149,15 +149,23 @@ class Desk(
     private val find: (String) -> Found?,
     private val add: (Link) -> Unit,
     private val drop: (String) -> Unit,
+    private val watch: Watch? = null,
 ) {
     /** 연결된 폰은 PC의 id, 다른 PC와 다른 장소의 폰은 'PC의 id 열쇠이름' */
     fun rooms(): Map<String, String> = links().flatMap { l -> l.guests.map { "${l.id} ${it.keyId}" to it.key } + (l.id to l.room) }.toMap()
 
     fun serve(who: String, path: String, body: String): JSONObject {
         val pc = who.substringBefore(' ')
-        if (' ' in who) return remote(pc).serve(links().find { it.id == pc }?.guests?.find { it.keyId == who.substringAfter(' ') } ?: throw Refused("not_paired"), path, body)
+        if (' ' in who) {
+            val guest = links().find { it.id == pc }?.guests?.find { it.keyId == who.substringAfter(' ') } ?: throw Refused("not_paired")
+            // 다른 장소의 집에 두는 폰은 AI가 시킨 일만 전한다.
+            if (path == "/wake" && watch != null) { watch.wake(pc, if (guest.kind == "home") By("ai", By.phone(body).name) else By("pc", guest.name)); return JSONObject() }
+            return remote(pc).serve(guest, path, body)
+        }
         return when {
             path.startsWith("/ai") -> book.serve(pc, path, body)
+            path == "/wake" && watch != null -> { watch.wake(pc, By.phone(body)); JSONObject() }
+            path.startsWith("/diary") && watch != null -> watch.serve(pc, path)
             path == "/others" -> JSONObject(body).let { o -> others.put(pc, o); book.belongs(o.getJSONArray("ais").strings().toSet(), o.getString("phone")); JSONObject() }
             path == "/home/find" -> {
                 val wanted = JSONObject(body).getString("pc"); val l = links().find { it.id == pc } ?: throw Refused("not_paired")

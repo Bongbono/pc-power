@@ -1,12 +1,11 @@
-v1.0.2
+v1.1.0
 
 New
-You can contact us right from Settings.
+History shows who turned the PC on or off, and when.
+When something fails, tap "Why isn't it working?" to see what to do.
 
 Fixed
-Your PC's status is now right on work or cafe Wi-Fi too.
-After you disconnect one phone, your other phones can still turn on the PC.
-PCs that went missing from the list now come back.
-Your phone shows the PC's cable status even if you never open the PC window.
-A portable copy in a folder that cannot be changed no longer restarts over and over during an update.
-The home phone's connection key is now locked on the PC too.
+Connecting could fail right after you allowed a phone.
+Connection requests can no longer keep popping up.
+Connection info on your phone is now locked with Android's secure key storage.
+Wrong PC info no longer stops the app.

@@ -207,4 +207,12 @@ class AiTest {
             assertTrue(assertThrows(Refused::class.java) { out.status(true) }.far); assertTrue(assertThrows(Refused::class.java) { out.wake() }.far)
         } finally { relay.stop() }
     }
+
+    /** v1.0.2가 저장한 AI는 그대로 이어지고, 모르는 칸이 있어도 읽는다. */
+    @Test fun oldBookIsRead() {
+        val access = connect().getString("access_token")
+        saved = JSONObject(saved!!).apply { getJSONArray("ais").objects().forEach { it.put("plans", true).put("wanted", 5) } }.toString()
+        book = newBook(); val s = ai(); server.stop(); server = RelayServer({ mapOf("pc1" to room) }, port, s::serve) { pc, path, body -> book.serve(pc, path, body) }.apply { start() }
+        assertTrue("거실 PC" in text(tool(access, "list_pcs")))
+    }
 }

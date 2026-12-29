@@ -52,6 +52,8 @@ namespace PcPower
 
             var config = Config.Load();
             UseSaved(config);
+            // 전부터 여기서 쓰던 사람은 그대로 쓰게 두고, 처음 켤 때만 막는다.
+            if (!Setup.CanAsk && !config.AskedFor(Setup.Me)) { Ask.Tell(null, L("폴더 이름에 % 글자가 있으면 쓸 수 없어요.\n다른 폴더로 옮긴 뒤 다시 열어 주세요.")); return; }
             bool hidden = Array.IndexOf(args, "--hidden") >= 0 || withWindows && config.StartHidden;
             var server = new Server(config);
             // 처음이면 인사부터 하고, "시작"을 누른 뒤에 관리자 확인을 받고 서버를 켠다.
@@ -66,6 +68,7 @@ namespace PcPower
                 if (bad != null) { Ask.Tell(null, bad); return; }
             }
             Power.Restore();
+            server.Diary.Starts(withWindows, Power.DryRun ? 0 : Power.Up);
             Application.Run(new MainForm(config, server, hidden, Array.IndexOf(args, "--updated") >= 0));
             GC.KeepAlive(only);
             if (Update != null) 
@@ -129,6 +132,7 @@ namespace PcPower
         /// 폰의 연결을 허용한다. withWake면 랜카드의 켜기 설정도 맞추고, restart면 바로 적용되게 랜카드를 다시 켠다.
         public static bool AllowFirewall(Config config, bool withWake = false, bool restart = false)
         {
+            if (!Setup.CanAsk) return false;
             // 내부망과 Tailscale 주소에서 오는 연결만 받는다.
             const string from = "remoteip=localsubnet,100.64.0.0/10";
             string rule = "netsh advfirewall firewall add rule name=\"PcPower\" dir=in action=allow profile=any " + from +

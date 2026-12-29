@@ -83,7 +83,7 @@ static class Looks
             var none = Array.CreateInstance(app.GetType("PcPower.PairedPhone"), 0);
             Look((Form)Make("PairDialog", font, icon, r, none, "우리 집"), "pair-" + role);
         }
-        foreach (var x in new[] { "hibernate", "shutdown", "restart" }) Look((Form)Make("Countdown", font, icon, x, "내 갤럭시 S24"), "countdown-" + x);
+        foreach (var x in new[] { "hibernate", "shutdown", "restart" }) { var by = Make("By"); by.GetType().GetField("Name").SetValue(by, "내 갤럭시 S24"); Look((Form)Make("Countdown", font, icon, x, by), "countdown-" + x); }
         Look((Form)Make("InstallDialog", font, icon), "install");
         Func<string, string> link = r => "http://192.168.123.100:47110/app?" + r;
         var some = (Array)Call(config, "List");

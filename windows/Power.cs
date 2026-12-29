@@ -126,6 +126,9 @@ namespace PcPower
         /// 잠들어 있던 시간(ms). 앞의 시계는 자는 동안에도 가고 뒤의 시계는 멈춘다.
         static long Asleep() { QueryUnbiasedInterruptTime(out var awake); return (long)GetTickCount64() - (long)(awake / 10000); }
 
+        /// 윈도우가 켜진 뒤로 지난 시간(ms). 자는 동안에도 간다.
+        public static long Up => (long)GetTickCount64();
+
         static int trying;
         static void Suspend(string action)
         {

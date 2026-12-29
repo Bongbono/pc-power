@@ -27,8 +27,17 @@ namespace PcPower
         readonly Dictionary<string, long> usedNonces = new Dictionary<string, long>();
         readonly object pairGate = new object();
         readonly SemaphoreSlim slots = new SemaphoreSlim(16);
+        /// 창을 띄워 답을 기다리는 요청 하나. 거절한 것도 폰이 들을 때까지 남겨 둔다.
         PairRequest asking;
-        DateTime quietUntil;
+        /// 아직 숫자가 없는 요청들과, 허용했지만 폰이 아직 열쇠를 받아 가지 않은 요청들. 다른 기기가 새로 요청해도 밀려나지 않게 따로 둔다.
+        readonly List<PairRequest> early = new List<PairRequest>(), granted = new List<PairRequest>();
+        /// 연결을 요청한 주소마다 얼마나 자주 물었고, 허용되지 않은 창이 몇 번 이어졌는지
+        class Knock { public readonly Queue<DateTime> Asked = new Queue<DateTime>(); public int Refused; public DateTime Last, QuietUntil; }
+        readonly Dictionary<string, Knock> knocks = new Dictionary<string, Knock>();
+        /// 주소를 바꿔 가며 귀찮게 하는 기기를 막으려고, 허용되지 않은 창을 주소와 상관없이 센 것
+        readonly Knock everyone = new Knock();
+        /// 한 주소에서 1분 동안 받는 연결 요청
+        const int KnocksPerMinute = 8;
         TcpListener tcp;
         UdpClient udp;
 
@@ -41,14 +50,22 @@ namespace PcPower
         public event Action SettingsChanged;
         /// 숫자를 보여 주지 못하는 옛 앱이 연결하려고 했다.
         public event Action OldAppAsked;
-        public event Action<string, string> ActionRequested;
+        public event Action<string, By> ActionRequested;
+        /// 이 PC의 사용 이력
+        public readonly Diary Diary = new Diary();
         /// 다른 PC에 전할 일이 생겼다.
         public event Action ErrandAdded;
 
         /// 휴대폰 연결 안내(QR)가 화면에 보일 때만 앱을 내려받을 수 있다.
-        public volatile bool Inviting;
+        public bool Inviting
+        {
+            get => inviting;
+            // 사용자가 지금 연결하려는 것이니, 그 전에 거절한 일 때문에 막히지 않게 한다.
+            set { if (value && !inviting) lock (pairGate) { knocks.Clear(); Forgive(everyone); } inviting = value; }
+        }
+        volatile bool inviting;
 
-        public Server(Config c) { config = c; }
+        public Server(Config c) { config = c; Diary.Changed += Poke; }
 
         public static long NowMs() => (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
 
@@ -94,20 +111,55 @@ namespace PcPower
             public DateTime Until = DateTime.UtcNow.AddSeconds(15);
             public bool Denied;
             public PairedPhone Allowed;
+            /// 요청한 기기의 주소
+            public string From = "";
         }
+
+        static void Forgive(Knock k) { k.Refused = 0; k.QuietUntil = default; }
+
+        /// 허용하지 않은 창이 이어질수록 오래 쉰다. 30초부터 두 배씩, 길어야 10분
+        static void Quiet(Knock k, int free)
+        {
+            k.Last = DateTime.UtcNow;
+            if (++k.Refused > free) k.QuietUntil = k.Last.AddSeconds(Math.Min(600, 30 * Math.Pow(2, Math.Min(10, k.Refused - free - 1))));
+        }
+
+        /// 이 주소의 기록. 오래된 것은 지운다.
+        Knock KnockOf(string from)
+        {
+            var now = DateTime.UtcNow;
+            if (knocks.TryGetValue(from, out var k)) return k;
+            foreach (var old in knocks.Where(x => (now - x.Value.Last).TotalMinutes > 15).Select(x => x.Key).ToList()) knocks.Remove(old);
+            if (knocks.Count >= 512) knocks.Remove(knocks.OrderBy(x => x.Value.Last).First().Key);
+            return knocks[from] = new Knock { Last = now };
+        }
+
+        /// 시간이 지난 요청을 치운다. 창을 띄웠는데 아무도 답하지 않았으면 거절한 것과 같이 센다.
+        void SweepPairs()
+        {
+            var now = DateTime.UtcNow;
+            early.RemoveAll(r => now > r.Until); granted.RemoveAll(r => now > r.Until);
+            if (asking == null || now <= asking.Until) return;
+            if (!asking.Denied) Refused(asking);
+            asking = null;
+        }
+        void Refused(PairRequest r) { Quiet(KnockOf(r.From), 0); if ((DateTime.UtcNow - everyone.Last).TotalMinutes > 10) Forgive(everyone); Quiet(everyone, 4); }
 
         /// replace가 있으면 새 폰을 연결하면서 그 폰의 연결을 끊는다. name과 place는 허용 창에서 정한 애칭과 장소 이름이다.
         public void Answer(PairRequest r, bool allow, PairedPhone[] replace, string name, string place)
         {
             lock (pairGate)
             {
-                if (r.Denied || r.Allowed != null || DateTime.UtcNow > r.Until) return;
+                SweepPairs();
+                if (r != asking || r.Denied) return;
                 if (!allow)
                 {
                     r.Denied = true;
-                    quietUntil = DateTime.UtcNow.AddSeconds(30); // 거절한 창이 바로 또 뜨지 않게 한다.
+                    Refused(r); // 거절한 창이 바로 또 뜨지 않게 한다.
                     return;
                 }
+                knocks.Remove(r.From); Forgive(everyone);
+                asking = null; granted.Add(r);
                 name = Util.Clean(name, 40);
                 bool renamed = name != "" && name != r.Name;
                 r.Allowed = new PairedPhone { Id = r.Device, Key = r.Key, Name = renamed ? name : r.Name, NameAt = renamed ? Config.After(r.NameAt) : r.NameAt, Phone = r.Phone, Role = r.Role, PairedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm") };
@@ -319,7 +371,7 @@ namespace PcPower
             if (req.Method == "POST" && req.Path == "/local/show" && IsLocal(remote, req)) { Reply(s, 200, new { ok = true }); WindowReady.WaitOne(20000); ShowRequested?.Invoke(); return; }
             if (req.Method == "POST" && req.Path == "/local/quit" && IsLocal(remote, req)) { Reply(s, 200, new { ok = true }); WindowReady.WaitOne(20000); QuitRequested?.Invoke(); return; }
             if (req.Method == "POST" && req.Path == "/local/version" && IsLocal(remote, req)) { Reply(s, 200, new { version = Program.Version, file = Setup.Me }); return; }
-            if (req.Method == "POST" && req.Path == "/pair") { AskPair(s, req); return; }
+            if (req.Method == "POST" && req.Path == "/pair") { AskPair(s, req, remote.ToString()); return; }
             if (req.Method == "POST" && req.Path.StartsWith("/pair/")) { Reveal(s, req.Path.Substring(6), req); return; }
             if (req.Method == "GET" && req.Path.StartsWith("/pair/")) { PairResult(c, s, req.Path.Substring(6)); return; }
 
@@ -370,6 +422,7 @@ namespace PcPower
                     pc = Named(config.PcId, config.Name, config.NameAt), role = phone.Role, place = Named(config.PlaceId, config.Place, config.PlaceAt), me = Named(phone.Id, phone.Name, phone.NameAt),
                     home = home == null ? null : Named(home.Id, home.Name, home.NameAt), canceled = NowMs() - Interlocked.Read(ref canceledAt) < 120000,
                     awake = NowMs() - Interlocked.Read(ref awakeAt) < 120000, facts = Facts, stuck = Stuck,
+                    diary = Diary.Mark,
                     ok = true, name = config.Name, id = config.PcId, macs = Macs(c), mode = config.Mode,
                     version = Program.Version, app = Program.Version, hibernate = Power.CanHibernate, relayName = config.RelayName, relays = config.RelayAddresses.ToArray(), relayProblem = RelayProblem(), room = Util.Hmac(config.Room, "id").Substring(0, 16)
                 });
@@ -452,13 +505,29 @@ namespace PcPower
                 // 집에 두는 폰을 거쳐 AI가 보낸 것이면 그 AI의 이름을 보여 준다. PC에서 끊은 AI는 폰이 아직 몰라도 막는다.
                 AskedBy(req.Body, out var ai, out var who);
                 if (ai != null && config.Cut(ai)) { Reply(s, 403, new { error = "ai_cut" }); return; }
-                Do(c, s, action, phone.Id, ai == null ? phone.Name : who);
+                Do(c, s, action, phone.Id, ai == null ? Asker(phone, req.Body) : new By { Kind = "ai", Name = who });
                 return;
             }
+            if (req.Method == "POST" && req.Path == "/diary")
+            {
+                Reply(s, 200, new { ok = true, mark = Diary.Mark, list = Diary.List().Select(e => new { at = e.At, what = e.What, kind = e.Kind, name = e.Name, why = e.Why }).ToArray() });
+                return;
+            }
+            if (req.Method == "POST" && req.Path == "/diary/clear") { Diary.Clear(); Reply(s, 200, new { ok = true }); return; }
+            if (req.Method == "POST" && req.Path == "/woke") { Reply(s, 200, new { ok = true }); Diary.Woke(Asker(phone, req.Body)); return; }
             Reply(s, 404, new { error = "not_found" });
         }
 
-        void Do(TcpClient c, Caller s, string action, string from, string who)
+        /// 요청한 쪽. 집에 두는 폰은 다른 폰과 AI가 시킨 일을 전하므로 그쪽이 말한 대로 적는다.
+        static By Asker(PairedPhone phone, string body)
+        {
+            var me = new By { Kind = "phone", Name = phone.Name };
+            if (phone.Role != "home" || !(Read(body).TryGetValue("by", out var x) && x is Dictionary<string, object> by)) return me;
+            var kind = by.TryGetValue("kind", out var k) ? k as string : null;
+            return kind == "local" || !By.Kinds.Contains(kind) ? me : new By { Kind = kind, Name = Util.Clean(by.TryGetValue("name", out var n) ? n as string : null, 40) };
+        }
+
+        void Do(TcpClient c, Caller s, string action, string from, By who)
         {
             if (action == "hibernate" && !Power.CanHibernate) { Reply(s, 409, new { error = "no_hibernate" }); return; }
             Reply(s, 200, new { ok = true, action });
@@ -539,11 +608,12 @@ namespace PcPower
                 SettingsChanged?.Invoke();
                 return;
             }
+            if (path == "/woke" && p.Kind == "pc") { Reply(s, 200, new { ok = true }); if (!config.Alone) Diary.Woke(new By { Kind = "pc", Name = p.Name }); return; }
             if (!Power.IsMode(action)) { Reply(s, 404, new { error = "not_found" }); return; }
             AskedBy(body, out var ai, out var who);
             if (p.Kind == "home" ? ai == null : config.Alone) { Reply(s, 403, new { error = "peers_off" }); return; }
             if (p.Kind == "home" && config.Cut(ai)) { Reply(s, 403, new { error = "ai_cut" }); return; }
-            Do(c, s, action, p.Id, p.Kind == "home" ? who : p.Name);
+            Do(c, s, action, p.Id, p.Kind == "home" ? new By { Kind = "ai", Name = who } : new By { Kind = "pc", Name = p.Name });
         }
 
         void FromHome(TcpClient c, Caller s, string body)
@@ -578,7 +648,7 @@ namespace PcPower
                     all.Add(new Peer
                     {
                         By = by.Id, Id = id, Kind = (string)p["kind"] == "home" ? "home" : "pc", Name = Util.Clean((string)p["name"], 40), PlaceId = Util.Clean((string)p["placeId"], 64), Place = Util.Clean((string)((Dictionary<string, object>)p["place"])["name"], 40),
-                        Macs = Many("macs"), Mode = Power.IsMode((string)p["mode"]) ? (string)p["mode"] : "sleep", Relays = Many("relays").Where(a => a.StartsWith("https://") || a.StartsWith("http://")).ToList(), Cable = Util.Clean((string)p["cable"], 10),
+                        Macs = Many("macs"), Mode = Power.IsMode((string)p["mode"]) ? (string)p["mode"] : "sleep", Relays = Many("relays").Where(Util.IsSafe).ToList(), Cable = Util.Clean((string)p["cable"], 10),
                         Key = Util.Mask(key, by.Key, "peer\n" + salt + "\n" + id)
                     });
                 }
@@ -647,9 +717,10 @@ namespace PcPower
             string[] list;
             try { list = new JavaScriptSerializer().Deserialize<string[]>(body); }
             catch (Exception) { return false; }
-            if (list == null || list.Length > 4 || list.Any(a => a == null || a.Length > 200 || !(a.StartsWith("https://") || a.StartsWith("http://")))) return false;
+            if (list == null || list.Length > 4 || list.Any(a => a == null || a.Length > 200 || !a.StartsWith("http"))) return false;
             config.RelayPhone = phone.Id;
-            config.RelayAddresses = list.ToList();
+            // v0.1.9까지의 폰은 http 주소도 보냈다. 그 주소는 쓰지 않지만, 집 안에서는 그대로 쓸 수 있게 거절하지 않는다.
+            config.RelayAddresses = list.Where(Util.IsSafe).ToList();
             config.Save();
             return true;
         }
@@ -657,7 +728,7 @@ namespace PcPower
         // 웹페이지는 이 머리글을 마음대로 붙일 수 없어서, 브라우저를 통한 장난을 막아 준다. 다른 이름으로 이 PC에 닿게 하는 장난은 Host로 막는다.
         static bool IsLocal(IPAddress a, Request r) => IPAddress.IsLoopback(a) && r.Header("x-pcpower-local") == "1" && r.Header("host") == "127.0.0.1:" + Port;
 
-        void AskPair(Caller s, Request req)
+        void AskPair(Caller s, Request req, string from)
         {
             Dictionary<string, object> body;
             try { body = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(req.Body); }
@@ -677,6 +748,7 @@ namespace PcPower
             var r = new PairRequest { Name = Text("name", 40), Phone = Text("phone", 64), Role = Text("role", 8) == "home" ? "home" : "carry", NameAt = Time("nameAt"),
                 PlaceId = Text("placeId", 32), Place = Text("place", 40), PlaceAt = Time("placeAt") };
             if (r.Place == "") r.PlaceId = "";
+            r.From = from;
             r.Commit = Text("commit", 64);
             if (r.Name.Length == 0 || r.Phone.Length == 0) { Reply(s, 400, new { error = "bad_request" }); return; }
             // v1.0.0 전의 앱은 숫자를 보여 주지 못한다. 새 앱을 받으라고 알린다.
@@ -684,12 +756,22 @@ namespace PcPower
             r.Promise = Util.Hash(Encoding.ASCII.GetBytes(r.Key + "|" + r.Device + "|" + config.PcId));
             lock (pairGate)
             {
-                bool waiting = asking != null && !asking.Denied && asking.Allowed == null && DateTime.UtcNow < asking.Until;
-                if (waiting || DateTime.UtcNow < quietUntil) { Reply(s, 409, new { error = "busy" }); return; }
-                asking = r;
+                SweepPairs();
+                var now = DateTime.UtcNow;
+                var k = KnockOf(from);
+                while (k.Asked.Count > 0 && (now - k.Asked.Peek()).TotalSeconds > 60) k.Asked.Dequeue();
+                if (Showing || now < k.QuietUntil || now < everyone.QuietUntil || k.Asked.Count >= KnocksPerMinute) { Reply(s, 409, new { error = "busy" }); return; }
+                k.Asked.Enqueue(now); k.Last = now;
+                // 숫자까지 가지 않는 요청으로 자리를 채우지 못하게, 주소마다 하나씩만 둔다.
+                early.RemoveAll(x => x.From == from);
+                if (early.Count >= 32) early.RemoveAt(0);
+                early.Add(r);
             }
             Reply(s, 200, new { ok = true, request = r.Id, promise = r.Promise });
         }
+
+        /// 답을 기다리는 창이 떠 있으면 참
+        bool Showing => asking != null && !asking.Denied;
 
         /// 폰이 자물쇠를 밝혔다. 먼저 보낸 지문과 맞으면 숫자를 만들어 창을 띄운다.
         void Reveal(Caller s, string id, Request req)
@@ -699,12 +781,17 @@ namespace PcPower
             PairRequest r;
             lock (pairGate)
             {
-                r = asking;
-                if (r == null || !Util.SameText(r.Id, id) || r.Number != null || DateTime.UtcNow > r.Until) { Reply(s, 404, new { error = "expired" }); return; }
-                if (modulus.Length != 512 || !modulus.All(Uri.IsHexDigit) || !Util.IsSecret(salt) || !Util.SameText(r.Commit, Util.Hash(Encoding.ASCII.GetBytes(modulus + "|" + salt)))) { asking = null; Reply(s, 400, new { error = "bad_request" }); return; }
+                SweepPairs();
+                r = early.Find(x => Util.SameText(x.Id, id));
+                if (r == null) { Reply(s, 404, new { error = "expired" }); return; }
+                if (modulus.Length != 512 || !modulus.All(Uri.IsHexDigit) || !Util.IsSecret(salt) || !Util.SameText(r.Commit, Util.Hash(Encoding.ASCII.GetBytes(modulus + "|" + salt)))) { early.Remove(r); Reply(s, 400, new { error = "bad_request" }); return; }
+                early.Remove(r);
+                // 그 사이에 다른 기기의 창이 먼저 떴다. 창은 한 번에 하나만 띄운다.
+                if (Showing) { Reply(s, 409, new { error = "busy" }); return; }
                 r.Lock = new RSAParameters { Modulus = Util.Unhex(modulus), Exponent = new byte[] { 1, 0, 1 } };
                 r.Number = (Convert.ToUInt32(Util.Hash(Encoding.ASCII.GetBytes(modulus + "|" + salt + "|" + r.Promise)).Substring(0, 8), 16) % 10000).ToString("D4");
                 r.Until = DateTime.UtcNow.AddMinutes(2);
+                asking = r;
             }
             Reply(s, 200, new { ok = true });
             PairAsked?.Invoke(r);
@@ -715,11 +802,12 @@ namespace PcPower
             PairRequest r;
             lock (pairGate)
             {
-                r = asking;
-                if (r == null || !Util.SameText(r.Id, id) || DateTime.UtcNow > r.Until) { Reply(s, 404, new { error = "expired" }); return; }
+                SweepPairs();
+                r = granted.Concat(early).Concat(asking == null ? new PairRequest[0] : new[] { asking }).FirstOrDefault(x => Util.SameText(x.Id, id));
+                if (r == null) { Reply(s, 404, new { error = "expired" }); return; }
                 if (r.Denied) { asking = null; Reply(s, 403, new { error = "denied" }); return; }
                 if (r.Allowed == null) { Reply(s, 200, new { ok = true, waiting = true }); return; }
-                asking = null;
+                granted.Remove(r);
             }
             // 열쇠는 요청한 휴대폰만 풀 수 있게 잠가서 보낸다. 같은 와이파이에서 엿들어도 알 수 없다.
             string secret;

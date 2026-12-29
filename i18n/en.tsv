@@ -179,7 +179,6 @@ Tailscale에서 허용을 한 번 눌러 주세요	Allow it once in Tailscale
 밖에서 연결할 준비를 하고 있어요. 보통 5분 안에 끝나요.	Getting ready for outside use. This usually takes less than 5 minutes.
 밖에서 오는 요청을 기다리고 있어요	Waiting for requests from outside
 연결에 문제가 있어요	There is a connection problem
-PC 정보에 문제가 있어요. PC와 다시 연결해 주세요	There is a problem with the PC details. Connect to the PC again
 PC에 닿지 않아요	Cannot reach the PC
 연결된 PC가 없어요	No PC is connected
 집 밖에서 켜려면 집에 두는 폰이 필요해요	A home phone is needed to turn on the PC from outside
@@ -648,3 +647,49 @@ GitHub에 글 남기기	Post on GitHub
 WakeRidge 문의	WakeRidge question
 메일 앱이 없어서 주소를 복사했어요.	No email app found, so the address was copied.
 메일 앱을 열지 못했어요. 주소를 복사해서 보내 주세요.	Could not open an email app. Copy the address and send your message there.
+폴더 이름에 % 글자가 있으면 쓸 수 없어요.\n다른 폴더로 옮긴 뒤 다시 열어 주세요.	WakeRidge can't run from a folder with % in its name.\nMove it to another folder and open it again.
+윈도우가 폰 연결 정보를 잠가 주지 않았어요.\n쓰는 데는 문제가 없지만, 이 PC에 로그인할 수 있는 다른 사람이 연결 정보를 볼 수 있어요.\nPC를 다시 시작하면 다시 잠가 볼게요.	Windows couldn't lock your phone connection info.\nEverything still works, but other people who can sign in to this PC may be able to see it.\nWakeRidge will try again after you restart the PC.
+이 폰의 인터넷	This phone's internet
+와이파이나 모바일 데이터를 켜 주세요.	Turn on Wi-Fi or mobile data.
+PC와의 연결	Connection to the PC
+집에 두는 폰의 배터리가 다 됐을 수 있어요. 충전기에 꽂아 주세요.	The home phone may have run out of battery. Plug it into a charger.
+집에 두는 폰이 켜져 있고 와이파이에 연결돼 있는지 확인해 주세요.	Check that the home phone is on and connected to Wi-Fi.
+이 폰을 집 와이파이에 연결해 주세요.	Connect this phone to your home Wi-Fi.
+집 와이파이	Home Wi-Fi
+집 와이파이에 연결해 주세요. 밖에서도 켜려면 집에 둘 폰이 필요해요.	Connect to your home Wi-Fi. To use it away from home, you need a phone to leave at home.
+다른 프로그램이 절전을 막고 있어요. PC 화면에서 '해결하기'를 눌러 주세요.	Another program is blocking sleep. Press Fix on the PC's screen.
+PC는 켜져 있고 연결도 괜찮아요. 꺼지지 않으면 PC에 저장하지 않은 작업이 있는지 확인해 주세요.	The PC is on and connected. If it won't turn off, check for unsaved work on the PC.
+PC의 랜선	The PC's network cable
+PC를 공유기와 랜선으로 연결해 주세요.	Connect the PC to your router with a network cable.
+PC 랜선을 공유기로 옮겨 꽂아 주세요.	Move the PC's network cable to your router.
+PC의 켜기 설정	The PC's wake settings
+PC의 시작 설정(BIOS)을 바꿔야 할 수 있어요. AI에게 물어보면 차근차근 알려 줘요.	You may need to change the PC's startup settings (BIOS). An AI can walk you through it.
+PC의 응답	Reply from the PC
+PC의 전원 코드와 멀티탭을 확인하고, 전원 단추로 한 번 켜 주세요. 그래도 폰으로 안 켜지면 AI에게 물어보세요.	Check the PC's power cord and power strip, then turn it on once with its power button. If your phone still can't turn it on, ask an AI.
+왜 안 될까요?	Why isn't it working?
+사용 이력	History
+점검하고 있어요	Checking
+괜찮아요	OK
+문제가 있어요	There's a problem
+방법 보기	Show me how
+지우기	Delete
+{0}, 최근 30일	{0}, last 30 days
+PC의 WakeRidge를 업데이트하면 누가 켜고 껐는지 볼 수 있어요.	Update WakeRidge on the PC to see who turned it on or off.
+아직 기록이 없어요.	Nothing here yet.
+우리 집 기기에만 저장하고, 연결된 폰에서만 보여요.	Saved only on your own devices and visible only on connected phones.
+이력 지우기	Delete history
+{0}의 사용 이력을 모두 지울까요?	Delete all history for {0}?
+PC를 켜고 같은 와이파이에서 열면 볼 수 있어요.	To see this, turn on the PC and connect to the same Wi-Fi.
+오늘	Today
+어제	Yesterday
+완전히 끄기	Shut down
+집에 두는 폰이 와이파이에 연결되어 있지 않았어요	The home phone wasn't connected to Wi-Fi
+PC에 랜선이 꽂혀 있지 않아요	No network cable is plugged into the PC
+PC와 집에 두는 폰의 네트워크가 달라요	The PC and the home phone are on different networks
+다른 프로그램이 절전을 막았어요	Another program blocked sleep
+PC가 응답하지 않았어요	The PC didn't respond
+폰	Phone
+PC에서 직접	On the PC
+{0} 취소	{0} canceled
+{0} 실패	{0} failed
+PC 정보에 문제가 있어요	There's a problem with the PC info

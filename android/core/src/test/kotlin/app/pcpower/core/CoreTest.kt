@@ -18,7 +18,8 @@ class CoreTest {
     private fun ran() = File(dir, "log.txt").readLines().filter { "실행: " in it }.map { it.substringAfter("실행: ") }
 
     @Test fun magicPacketFormat() {
-        assertEquals("ffffffffffff" + "02fc00000001".repeat(16), Crypto.hex(Lan.magicPacket("02:fc:00:00:00:01")))
+        assertEquals("ffffffffffff" + "02fc00000001".repeat(16), Crypto.hex(Lan.magicPacket("02:fc:00:00:00:01")!!))
+        listOf("", "02:fc:00:00:00", "zz:fc:00:00:00:01", "02fc0000000100", "가나다라마바사아자차카타").forEach { assertNull(it, Lan.magicPacket(it)) }
     }
 
     @Test fun linkSurvivesSaving() {

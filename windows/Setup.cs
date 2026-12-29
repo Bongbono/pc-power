@@ -44,6 +44,9 @@ namespace PcPower
         public static string Inside(string picked) =>
             string.Equals(Path.GetFileName(picked.TrimEnd('\\', '/')), "WakeRidge", StringComparison.OrdinalIgnoreCase) ? picked : Path.Combine(picked, "WakeRidge");
 
+        /// 이 프로그램의 자리를 관리자 명령에 적어도 되면 참. %는 그 안에서 다른 글자로 바뀐다.
+        public static bool CanAsk => !Me.Contains("%");
+
         /// 이 폴더에 설치할 수 있으면 참. 관리자만 쓸 수 있는 폴더와 네트워크, USB처럼 없어질 수 있는 곳은 안 된다.
         public static bool CanUse(string folder)
         {
@@ -244,17 +247,18 @@ namespace PcPower
                     Registry.CurrentUser.DeleteSubKeyTree(ListKey, false);
                     config.Shortcut = null;
                 }
-                Program.Admin("/c netsh advfirewall firewall delete rule name=\"PcPower\" program=\"" + Me + "\"", 30000);
+                if (CanAsk) Program.Admin("/c netsh advfirewall firewall delete rule name=\"PcPower\" program=\"" + Me + "\"", 30000);
                 config.FirewallPaths.Remove(Me);
                 if (!shared) config.FirewallAsked = false;
                 config.Save();
-                if (!shared) foreach (var f in new[] { "update", "log.txt", "away.txt" }) Clean(Path.Combine(Config.Dir, f));
+                if (!shared) foreach (var f in new[] { "update", "log.txt", "away.txt", "diary.json" }) Clean(Path.Combine(Config.Dir, f));
                 if (all) foreach (var f in Directory.GetFiles(Config.Dir, "config.json*")) Clean(f);
                 string folder = Path.GetDirectoryName(Me);
                 if (!IsInstalled) Clean(Path.Combine(folder, "portable.txt"));
                 Ask.Tell(null, L("삭제했어요."));
+                if (!CanAsk) return; // 이름에 %가 있으면 명령이 다른 파일을 가리킬 수 있어, 프로그램 파일은 남겨 둔다.
                 // 실행 중인 자기 자신은 지울 수 없어서, 끝난 뒤에 지우게 한다. 폴더는 비어 있을 때만 지워진다.
-                Process.Start(new ProcessStartInfo(Power.Tool("cmd.exe"), "/c ping -n 4 127.0.0.1 >nul & del /q \"" + Me + "\" & rmdir \"" + folder + "\"" + (all ? " & rmdir \"" + Config.Dir + "\"" : ""))
+                Process.Start(new ProcessStartInfo(Power.Tool("cmd.exe"), "/c ping -n 4 127.0.0.1 >nul & del /q \"" + Me + "\" & rmdir \"" + folder + "\"" + (all && !Config.Dir.Contains("%") ? " & rmdir \"" + Config.Dir + "\"" : ""))
                     { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetTempPath() });
             }
             catch (Exception e) { Ask.Tell(null, L("삭제하지 못했어요.") + "\n" + e.Message); }

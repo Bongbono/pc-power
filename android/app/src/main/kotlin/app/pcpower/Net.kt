@@ -7,6 +7,8 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.os.BatteryManager
+import app.pcpower.core.By
+import app.pcpower.core.Refused
 import app.pcpower.core.Client
 import app.pcpower.core.Lan
 import app.pcpower.core.Remote
@@ -110,4 +112,10 @@ object Net {
                 .put("addrs", JSONArray(it.interfaceAddresses.map { a -> "${a.address.hostAddress!!.substringBefore('%')}/${a.networkPrefixLength}" }))
         } catch (e: SocketException) { null } // 목록을 읽는 사이에 사라진 장치
     }).toString()
+
+    /** 이 폰이 PC를 켰다고 PC의 사용 이력에 알린다. 집에 두는 폰을 거쳐 켰으면 그 폰도 알린다. v1.0.2까지의 PC는 모르는 일이라 거절한다. */
+    fun woke(context: Context, store: Store, pc: String) {
+        val app = context.applicationContext
+        kotlin.concurrent.thread { try { remote(app, store, pc).sendDirect("/woke", By("phone", store.me.name).body()) } catch (e: Refused) { } catch (e: java.io.IOException) { } }
+    }
 }

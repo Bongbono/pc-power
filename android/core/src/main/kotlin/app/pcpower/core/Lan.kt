@@ -2,6 +2,7 @@ package app.pcpower.core
 
 import org.json.JSONException
 import org.json.JSONObject
+import java.io.IOException
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
@@ -14,10 +15,12 @@ data class Found(val host: String, val port: Int, val id: String, val name: Stri
 class Lan(private val broadcasts: () -> List<InetAddress>, private val bind: (DatagramSocket) -> Unit = {}) {
 
     fun wake(macs: List<String>) = socket { s ->
+        // PC가 알려 준 값이 잘못돼도 앱이 멈추지 않게, 랜카드 주소가 아닌 것은 건너뛴다.
+        val packets = macs.mapNotNull(::magicPacket)
+        if (packets.isEmpty() && macs.isNotEmpty()) throw IOException("PC 정보에 문제가 있어요")
         repeat(3) { round ->
             if (round > 0) Thread.sleep(150)
-            for (mac in macs) for (to in broadcasts()) for (port in intArrayOf(9, 7)) {
-                val p = magicPacket(mac)
+            for (p in packets) for (to in broadcasts()) for (port in intArrayOf(9, 7)) {
                 s.send(DatagramPacket(p, p.size, to, port))
             }
         }
@@ -48,9 +51,11 @@ class Lan(private val broadcasts: () -> List<InetAddress>, private val bind: (Da
     private fun <T> socket(block: (DatagramSocket) -> T): T = DatagramSocket().use { it.broadcast = true; bind(it); block(it) }
 
     companion object {
-        fun magicPacket(mac: String): ByteArray {
-            val m = Crypto.unhex(mac.filter { it.isLetterOrDigit() })
-            require(m.size == 6) { "PC 정보에 문제가 있어요. PC와 다시 연결해 주세요: $mac" }
+        private val MAC = Regex("[0-9a-fA-F]{12}")
+
+        /** 랜카드 주소(구분하는 글자는 있어도 없어도 된다)가 아니면 null */
+        fun magicPacket(mac: String): ByteArray? {
+            val m = Crypto.unhex(mac.filterNot { it in ":-. " }.takeIf(MAC::matches) ?: return null)
             return ByteArray(6) { -1 } + (0 until 16).flatMap { m.toList() }.toByteArray()
         }
     }

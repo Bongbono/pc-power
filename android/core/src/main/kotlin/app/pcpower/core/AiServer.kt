@@ -24,6 +24,8 @@ class AiServer(
     private val remote: (String) -> Remote,
     /** 이 AI가 다룰 수 있는 다른 장소의 PC들. 그곳의 집에 두는 폰을 거친다. */
     private val others: (Ai) -> List<Peer> = { emptyList() },
+    /** 이 집의 PC에 켜기 신호를 보낸다. */
+    private val wake: (String, By) -> Unit = { pc, _ -> remote(pc).wake() },
     private val text: (String, String) -> String = { _, t -> t },
 ) {
     /** 맡을 주소가 아니면 null */
@@ -206,20 +208,20 @@ class AiServer(
     private abstract class Target(val id: String, val name: String, val place: String, val mode: Mode) {
         /** 켜져 있으면 끄기 방식, 꺼져 있거나 닿지 않으면 null */
         abstract fun look(): Mode?
-        abstract fun wake()
+        abstract fun wake(by: By)
         abstract fun off(mode: Mode, body: String)
     }
 
     private fun near(l: Link) = object : Target(l.id, l.name, l.place.name, l.mode) {
         override fun look(): Mode? = try { remote(id).direct()?.let { Mode.of(it.optString("mode")) ?: mode } } catch (e: IOException) { null }
-        override fun wake() { remote(id).wake() }
+        override fun wake(by: By) { wake(id, by) }
         override fun off(mode: Mode, body: String) { if (!remote(id).sendDirect("/do/${mode.id}", body)) throw IOException() }
     }
 
     private fun far(p: Peer) = object : Target(p.id, p.name, p.place.name, p.mode) {
         private fun ask(path: String, body: String = "") = RelayClient(p.relays, p.key).ask(path, body)
         override fun look(): Mode? = ask("/status").let { if (it.optBoolean("on")) Mode.of(it.optString("mode")) ?: mode else null }
-        override fun wake() { ask("/wake") }
+        override fun wake(by: By) { ask("/wake", by.body()) }
         override fun off(mode: Mode, body: String) { ask("/do/${mode.id}", body) }
     }
 
@@ -240,7 +242,7 @@ class AiServer(
         val now = try { pc.look() } catch (e: Refused) { return said("This PC does not accept the home phone any more. The user must connect it again in the app.", true) } catch (e: IOException) { return said("The home phone at ${q(pc.place)} does not respond, so ${q(pc.name)} cannot be reached.", true) }
         if (tool == "turn_on") {
             if (now != null) return said("${q(pc.name)} is already on.")
-            try { pc.wake() } catch (e: IOException) { return said("The home phone could not send the wake signal. It may not be on the home Wi-Fi.", true) } catch (e: Refused) { return said("The home phone could not send the wake signal. It may not be on the home Wi-Fi.", true) }
+            try { pc.wake(By("ai", ai.name)) } catch (e: IOException) { return said("The home phone could not send the wake signal. It may not be on the home Wi-Fi.", true) } catch (e: Refused) { return said("The home phone could not send the wake signal. It may not be on the home Wi-Fi.", true) }
             book.did(ai.id, pc.id, pc.name, true)
             return said("Sent the wake signal to ${q(pc.name)}. It usually takes under a minute. Check with list_pcs whether it is on.")
         }

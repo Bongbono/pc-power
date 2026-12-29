@@ -415,7 +415,12 @@ namespace PcPower
                 v.On = on;
                 if (v.Goal == null) return;
                 bool Told(string k) => s != null && s.TryGetValue(k, out var x) && x is bool b && b;
-                if (on == v.Goal) { v.Goal = null; v.Note = ""; }
+                if (on == v.Goal)
+                {
+                    // 그 PC의 사용 이력에 이 PC가 켰다고 적게 한다.
+                    if (on == true && near.TryGetValue(v.Pc.Id, out var up)) ThreadPool.QueueUserWorkItem(_ => { try { PeerTalk.Direct(up, v.Pc, "POST", "/peer/woke"); } catch (PeerTalk.Silent) { } catch (PeerTalk.Refused) { } });
+                    v.Goal = null; v.Note = "";
+                }
                 else if (v.Goal == false && Told("canceled")) { v.Goal = null; v.Note = "canceled"; }
                 else if (v.Goal == false && Told("awake")) { v.Goal = null; v.Note = "awake"; }
                 else if (Server.NowMs() > v.Until) { v.Note = v.Goal == true ? "late" : "stays"; v.Goal = null; }

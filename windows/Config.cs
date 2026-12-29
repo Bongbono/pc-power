@@ -219,6 +219,10 @@ namespace PcPower
         static string KeysPath => FilePath + ".keys";
         /// 열쇠를 열지 못해 폰 연결을 잃었으면 참. 창을 열 때 한 번 알린다.
         [ScriptIgnore] public bool Lost;
+        /// 윈도우가 열쇠를 잠가 주지 않아 잠그지 않은 채 저장했으면 참
+        [ScriptIgnore] public bool Bare;
+        /// 그 사실을 사용자에게 알렸으면 참. 다시 잠기면 지운다.
+        public bool BareTold { get; set; }
 
         public static Config Load()
         {
@@ -293,6 +297,8 @@ namespace PcPower
                     var all = json.Deserialize<Dictionary<string, object>>(text);
                     var keys = json.Serialize(Vault.Parts.ToDictionary(k => k, k => all[k]));
                     if (closed == null || keys != opened) { closed = Vault.Close(keys); opened = keys; changed = closed != null; }
+                    Bare = closed == null;
+                    if (!Bare && BareTold) { BareTold = false; all["BareTold"] = false; }
                     if (closed != null)
                     {
                         foreach (var k in Vault.Parts) all.Remove(k);
@@ -435,6 +441,9 @@ namespace PcPower
             var t = new string((s ?? "").Where(ch => !char.IsControl(ch)).ToArray()).Trim();
             return t.Length > max ? t.Substring(0, max) : t;
         }
+
+        /// 집 밖으로 보내는 주소는 https만 쓴다. 시험할 때만 이 컴퓨터 안의 http도 쓴다.
+        public static bool IsSafe(string address) => address != null && (address.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || Power.DryRun && address.StartsWith("http://127.0.0.1:", StringComparison.Ordinal));
 
         public static bool SameText(string a, string b)
         {

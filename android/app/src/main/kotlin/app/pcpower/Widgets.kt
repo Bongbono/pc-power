@@ -249,14 +249,14 @@ object Widgets {
         if (try { look(context, store, link) } catch (e: Failed) { false }) {
             see(store, link.id, true)
             // 답이 늦게 왔으면 그 사이에 방금 보낸 신호로 켜진 것일 수 있다.
-            return if (System.currentTimeMillis() - begun < 2500) Doing(L("이미 켜져 있어요"), true, short = L("이미 켜짐"), scene = Scene.RISEN) else Doing(L("켜졌어요"), true, scene = Scene.RISEN)
+            return if (System.currentTimeMillis() - begun < 2500) Doing(L("이미 켜져 있어요"), true, short = L("이미 켜짐"), scene = Scene.RISEN) else { Net.woke(context, store, link.id); Doing(L("켜졌어요"), true, scene = Scene.RISEN) }
         }
         tried { try { wake.get() } catch (e: ExecutionException) { throw e.cause!! } }
         val until = System.currentTimeMillis() + onMs
         while (true) {
             // 켜지는 동안에는 연결이 잠깐 안 될 수 있어, 시간이 다 될 때까지는 다시 본다.
             val on = try { look(context, store, link) } catch (e: Failed) { if (System.currentTimeMillis() > until) throw e; false }
-            if (on) { see(store, link.id, true); return Doing(L("켜졌어요"), true, scene = Scene.RISEN) }
+            if (on) { see(store, link.id, true); Net.woke(context, store, link.id); return Doing(L("켜졌어요"), true, scene = Scene.RISEN) }
             if (System.currentTimeMillis() > until) { see(store, link.id, false); throw Failed(L("아직 켜지지 않았어요. PC 프로그램의 설정에서 '정상 작동 테스트'를 해 주세요.")) }
             Thread.sleep(stepMs)
         }

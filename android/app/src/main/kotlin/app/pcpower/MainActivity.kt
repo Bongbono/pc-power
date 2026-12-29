@@ -56,10 +56,10 @@ class MainActivity : Activity() {
     private var told: Pair<String, String>? = null
     private var round = 0 // 화면을 바꾸거나 벗어나면 늘려서, 예전 작업의 결과를 버린다.
 
-    private lateinit var title: TextView
-    private lateinit var state: TextView
-    private lateinit var note: TextView
-    private lateinit var body: LinearLayout
+    internal lateinit var title: TextView
+    internal lateinit var state: TextView
+    internal lateinit var note: TextView
+    internal lateinit var body: LinearLayout
 
     /** 첫 화면에서 보고 있는 PC */
     private var open: String? = null
@@ -73,7 +73,7 @@ class MainActivity : Activity() {
     private var found: List<Found> = emptyList()
 
     /** PC 한 대의 지금 상태와, 그 상태를 보여 주는 화면 부품 */
-    private class Live(val id: String) {
+    internal class Live(val id: String) {
         var turn = 0 // 버튼을 누르면 늘려서, 그 전에 물어본 결과를 버린다.
         var on: Boolean? = null
         /** 켜거나 끈 뒤 바뀔 상태를 기다리는 동안의 목표와 마감 */
@@ -93,9 +93,13 @@ class MainActivity : Activity() {
         var broken = false
         /** 켜라고 했는데 켜지지 않았으면 참 */
         var late = false
+        /** 마지막으로 누른 일이 안 됐거나 상태를 알 수 없으면 참 */
+        var bad = false
+        /** 끄라고 했는데 켜져 있으면 참 */
+        var stays = false
     }
     /** 첫 화면에 그려 둔 것들. 설정 같은 다른 화면을 볼 때는 null */
-    private class Front(val sky: SkyView, val orb: View, val state: TextView, val note: TextView, val again: Button, val askAi: Button, val problem: TextView)
+    private class Front(val sky: SkyView, val orb: View, val state: TextView, val note: TextView, val again: Button, val askAi: Button, val why: Button, val problem: TextView)
     private var front: Front? = null
     /** PC 고르기 화면의 줄들. PC의 상태가 바뀌면 다시 그린다. */
     private val listed = HashMap<String, () -> Unit>()
@@ -108,11 +112,13 @@ class MainActivity : Activity() {
     private var relayWasReady = false
     /** 로그인하기를 눌렀으면, 주소가 준비되는 대로 브라우저를 연다. */
     private var wantLogin = false
-    /** 첫 화면이 아니면 보고 있는 화면: settings, pc, pcs(PC 고르기), more(PC 더 연결하기), next(첫 연결 직후), spare(집에 둘 폰 연결하기), ai, connect(AI 연결), expiry(로그인이 끝나지 않게 하기), kept(그 일을 마침) */
+    /** 첫 화면이 아니면 보고 있는 화면: settings, pc, pcs(PC 고르기), more(PC 더 연결하기), next(첫 연결 직후), spare(집에 둘 폰 연결하기), ai, connect(AI 연결), expiry(로그인이 끝나지 않게 하기), kept(그 일을 마침), history(사용 이력) */
     private var page = ""
     /** 보고 있는 PC나 AI의 id */
     private var about = ""
     private lateinit var arrow: TextView
+    /** "왜 안 될까요?"를 눌러 점검한 PC와 그 결과를 그린 칸 */
+    private var whyPanel: LinearLayout? = null
     /** 집마다 연결된 AI. 아직 모르면 null */
     private var ais: List<Pair<AiHome, AiState>>? = null
     /** AI를 연결할 집과, 방금 연결한 AI의 이름 */
@@ -221,15 +227,16 @@ class MainActivity : Activity() {
         when (page) {
             "pc", "ai", "open", "more", "contact" -> page = "settings"
             "connect" -> { page = "settings"; aiDone = "" }
+            "history" -> page = "pc"
             "expiry" -> { store.expiryLater = true; page = "" }
             else -> page = ""
         }
         show()
     }
 
-    private fun go(to: String, id: String = "") { page = to; about = id; show(); scroll.scrollTo(0, 0) }
+    internal fun go(to: String, id: String = "") { page = to; about = id; show(); scroll.scrollTo(0, 0) }
 
-    private fun show() {
+    internal fun show() {
         round++
         main.removeCallbacksAndMessages(null)
         pages.removeAllViews(); body = pages; skin = this
@@ -239,13 +246,15 @@ class MainActivity : Activity() {
         val links = store.links
         lives.keys.retainAll(links.map { it.id }.toSet())
         if (page.isEmpty() && links.isNotEmpty() && adding == null && willExpire() && !store.expiryLater) page = "expiry"
-        if (page == "pc" && store.link(about) == null) page = "settings"
-        arrow.visibility = if (links.isNotEmpty() && adding == null && page in setOf("settings", "pc", "ai", "connect", "open", "more", "contact")) View.VISIBLE else View.GONE
+        if (page in setOf("pc", "history") && store.link(about) == null) page = "settings"
+        whyPanel = null
+        arrow.visibility = if (links.isNotEmpty() && adding == null && page in setOf("settings", "pc", "ai", "connect", "open", "more", "contact", "history")) View.VISIBLE else View.GONE
         val shown = links.find { it.id == open } ?: links.find { it.id == store.last } ?: links.firstOrNull()
         when {
             links.isEmpty() || adding != null -> startPage()
             page == "settings" -> settingsPage()
             page == "pc" -> pcPage(store.link(about)!!)
+            page == "history" -> HistoryPage(this, store).show(store.link(about)!!)
             page == "pcs" && links.size > 1 -> pcsPage()
             page == "more" -> morePage()
             page == "next" -> nextPage()
@@ -276,7 +285,7 @@ class MainActivity : Activity() {
     }
 
     /** 네트워크 작업을 뒤에서 하고, 화면이 그대로일 때만 결과를 그린다. */
-    private fun <T> background(work: () -> T, fail: (Exception) -> Unit, pc: Live? = null, done: (T) -> Unit) {
+    internal fun <T> background(work: () -> T, fail: (Exception) -> Unit, pc: Live? = null, done: (T) -> Unit) {
         val mine = round; val turn = pc?.turn
         io.execute {
             val r = try { Result.success(work()) } catch (e: IOException) { Result.failure(e) } catch (e: Refused) { Result.failure(e) }
@@ -657,19 +666,20 @@ class MainActivity : Activity() {
         val askAi = button(L("안 켜지면 AI에게 물어보기")) {
             copy(Ais.wakeQuestion((store.link(v.id)?.facts.orEmpty() + "\n" + L("상황: {0}에서 폰으로 켜기를 눌렀는데 안 켜짐", label(store.link(v.id)?.mode ?: Mode.SLEEP))).trim()))
         }
+        val why = button(L("왜 안 될까요?")) { findOut(v) }
         val problem = text(14f, R.color.ink).apply { gravity = Gravity.CENTER; setTextColor(SOFT); setPadding(dp(16), dp(12), dp(16), dp(12)); background = shape(false) }
         val foot = ScrollView(this).apply {
             isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL; setPadding(dp(24), 0, dp(24), 0)
-                addView(stateView); addView(noteView, gap(6)); addView(again, gap(16)); addView(askAi, gap(16)); addView(problem, gap(16)); addView(body, gap(16))
+                addView(stateView); addView(noteView, gap(6)); addView(again, gap(16)); addView(why, gap(16)); addView(askAi, gap(16)); addView(problem, gap(16)); addView(body, gap(16))
             })
         }
         val orb = View(this).apply { background = RippleDrawable(ColorStateList.valueOf(0x40FFFFFF), null, GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(-1) }); isFocusable = true; setOnClickListener { touch(v) } }
         val view = HomeView(this, bar(link), orb, foot)
         before?.let { view.sky.show(it, false) }
         cover(view) { h, top, bottom -> (h as HomeView).run { insetTop = top; insetBottom = bottom; requestLayout() } }
-        front = Front(view.sky, orb, stateView, noteView, again, askAi, problem)
+        front = Front(view.sky, orb, stateView, noteView, again, askAi, why, problem)
         if (store.role == Role.HOME) relaySection()
         paint(v)
     }
@@ -705,15 +715,15 @@ class MainActivity : Activity() {
     // ---- 설정 ----
 
     /** 제목이 있는 묶음. 줄은 [row]로 넣는다. */
-    private fun group(title: String): LinearLayout {
+    internal fun group(title: String): LinearLayout {
         body.addView(text(14f, R.color.sub, true).apply { text = title }, gap(if (body.childCount == 0) 0 else 26).apply { marginStart = dp(4) })
         return LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = shape(false); clipToOutline = true }.also { body.addView(it, gap(8)) }
     }
 
-    private fun line(group: LinearLayout) { if (group.childCount > 0) group.addView(View(this).apply { setBackgroundColor(getColor(R.color.line)) }, LinearLayout.LayoutParams(MATCH_PARENT, dp(1)).apply { marginStart = dp(18); marginEnd = dp(18) }) }
+    internal fun line(group: LinearLayout) { if (group.childCount > 0) group.addView(View(this).apply { setBackgroundColor(getColor(R.color.line)) }, LinearLayout.LayoutParams(MATCH_PARENT, dp(1)).apply { marginStart = dp(18); marginEnd = dp(18) }) }
 
     /** 왼쪽에 이름, 오른쪽에 지금 값. 누르면 바꾼다. */
-    private fun row(group: LinearLayout, name: String, value: String = "", small: String = "", color: Int = R.color.ink, click: (() -> Unit)?) {
+    internal fun row(group: LinearLayout, name: String, value: String = "", small: String = "", color: Int = R.color.ink, click: (() -> Unit)?) {
         line(group)
         group.addView(LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(56); setPadding(dp(18), dp(10), dp(16), dp(10))
@@ -795,6 +805,8 @@ class MainActivity : Activity() {
             fun tell(t: String) = Toast.makeText(this, t, Toast.LENGTH_LONG).show()
             background({ Net.remote(this, store, link.id).send("/do/restart") }, { tell(why(it).second) }) { tell(L("10초 뒤 다시 시작해요. PC에서 취소할 수 있어요.")) }
         } }
+        val use = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = shape(false); clipToOutline = true }.also { body.addView(it, gap(20)) }
+        row(use, L("사용 이력")) { go("history", link.id) }
         if (link.pendingMode != null) background({ update(link.id, true) }, { }) { if (store.link(link.id)?.pendingMode == null) show() }
         val names = group(L("이름"))
         row(names, L("PC"), link.name) { edit(Triple(L("PC"), link.name) { n -> store.edit(link.id) { it.copy(name = n, nameAt = Named(it.name, it.nameAt).changed(n).at) } }) }
@@ -1063,7 +1075,10 @@ class MainActivity : Activity() {
         f.orb.isEnabled = v.goal == null && !v.broken; f.orb.isClickable = f.orb.isEnabled
         f.orb.contentDescription = when (on) { true -> L("끄기#동작"); false -> L("켜기"); null -> L("다시 확인") }
         f.again.show(v.broken)
-        f.askAi.show(v.goal == null && (v.late || link.stuck && on == false))
+        val bad = v.goal == null && !v.broken && (v.late || v.bad)
+        f.why.show(bad && whyPanel == null)
+        if (!bad) whyPanel?.let { (it.parent as? LinearLayout)?.removeView(it); whyPanel = null }
+        f.askAi.show(v.goal == null && !bad && link.stuck && on == false)
         // 밖에서 쓸 수 없는 문제는 PC가 켜져 있을 때만 새로 확인된 것이다.
         val problem = if (on == true && store.role != Role.HOME && link.relayName.isNotEmpty() && link.relayProblem.isNotEmpty()) L("지금은 밖에서 쓸 수 없어요") + "\n" + L(link.relayProblem) else low(link)
         f.problem.text = whole(problem)
@@ -1078,7 +1093,7 @@ class MainActivity : Activity() {
     }
 
     /** 안드로이드는 한국어 낱말의 가운데에서도 줄을 바꾼다. 띄어쓰기에서만 바뀌게 글자 사이를 붙인다. */
-    private fun whole(text: String) = text.replace(Regex("(?<=[가-힣'])(?=[가-힣'.,])"), "\u2060")
+    internal fun whole(text: String) = text.replace(Regex("(?<=[가-힣'])(?=[가-힣'.,])"), "\u2060")
 
     /** 꺼지기까지 남은 시간을 1초마다 줄여 보여 준다. */
     private fun count(v: Live) {
@@ -1252,13 +1267,14 @@ class MainActivity : Activity() {
             else -> false
         }
         Widgets.seen(this, store, v.id, v.on)
-        if (target != null && v.on == target) { v.goal = null; v.note = "" }
+        if (target != null && v.on == target) { v.goal = null; v.note = ""; if (target) Net.woke(this, store, v.id) }
         if (v.on == true) v.late = false
-        if (target == false && s?.awake == true) { v.goal = null; v.note = L("다른 프로그램이 막아서 PC가 절전에 들어가지 못했어요. PC 화면에서 '해결하기'를 눌러 주세요.") }
+        if (target != null && v.goal == null || target == null && v.on == true && !v.stays || target == null && s?.on == false && !v.late) v.bad = false
+        if (target == false && s?.awake == true) { v.goal = null; v.bad = true; v.stays = true; v.note = L("다른 프로그램이 막아서 PC가 절전에 들어가지 못했어요. PC 화면에서 '해결하기'를 눌러 주세요.") }
         if (target == false && s?.canceled == true) { v.goal = null; v.note = L("PC에서 취소했어요.") }
         if (target != null && v.goal != null && System.currentTimeMillis() > v.goalUntil) {
             v.goal = null
-            v.late = target
+            v.late = target; v.bad = true; v.stays = !target
             v.note = if (target) L("아직 켜지지 않았어요. PC 프로그램의 설정에서 '정상 작동 테스트'를 해 주세요.") else L("PC가 아직 켜져 있어요. 저장하지 않은 작업이 있는지 확인해 주세요.")
         }
         if (v.on == null && store.link(v.id)?.relays.isNullOrEmpty()) v.state = L("집 와이파이에 연결되어 있지 않아요")
@@ -1266,7 +1282,27 @@ class MainActivity : Activity() {
     }
 
     /** 잘못된 이유를 제목과 할 일로 */
-    private fun why(e: Exception): Pair<String, String> = when {
+    /** 그 자리에서 하나씩 점검하고, 할 일을 한 줄로 알려 준다. */
+    private fun findOut(v: Live) {
+        val f = front ?: return
+        val panel = card(null); whyPanel = panel; body.addView(panel, 0, gap(0).apply { bottomMargin = dp(16) }); f.why.visibility = View.GONE
+        val mine = round
+        val wait = text(15f, R.color.sub).apply { text = L("점검하고 있어요") }.also(panel::addView)
+        background({
+            Why(applicationContext, store, v.id).check { what, good -> main.post { if (mine == round && whyPanel === panel) panel.addView(text(16f, R.color.ink).apply { text = (if (good) "✓  " else "✕  ") + what; contentDescription = what + ", " + if (good) L("괜찮아요") else L("문제가 있어요") }, panel.childCount - 1, gap(if (panel.childCount == 1) 0 else 8)) } }
+        }, { wait.text = why(it).second }) { r ->
+            panel.removeView(wait)
+            panel.addView(text(17f, R.color.ink, true).apply { text = whole(r.todo); setTextColor(WHITE); setLineSpacing(0f, 1.15f); accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }, gap(14))
+            when (r.help) {
+                Why.Help.CABLE -> panel.addView(button(L("방법 보기"), true) { moveCable() }, gap(14))
+                Why.Help.ASK_AI -> panel.addView(button(L("AI에게 물어보기"), true) { f.askAi.performClick() }, gap(14))
+                Why.Help.AGAIN -> panel.addView(button(L("다시 연결"), true) { reconnect(v.id) }, gap(14))
+                Why.Help.NONE -> {}
+            }
+        }
+    }
+
+    internal fun why(e: Exception): Pair<String, String> = when {
         e is RelaySilent -> L("집에 두는 폰이 응답하지 않아요") to L("집에 두는 폰의 전원과 와이파이를 확인해 주세요.")
         e is Refused && e.reason == "pc_unreachable" -> L("연결하지 못했어요") to L("PC가 꺼져 있거나 프로그램이 실행되고 있지 않아요.")
         e is Refused && e.reason == "not_paired" && e.far -> L("집에 두는 폰과 다시 이어야 해요") to L("집 와이파이에서, PC가 켜져 있을 때 이 앱을 한 번 열어 주세요.")
@@ -1284,6 +1320,7 @@ class MainActivity : Activity() {
             v.state = L("PC와 다시 연결해야 해요")
             v.note = L("집 와이파이에서 다시 연결하고 PC에서 허용을 눌러 주세요.")
         } else {
+            v.bad = true
             val (what, todo) = why(e)
             v.state = what
             v.note = if (v.on != null && e is RelaySilent) what + "\n" + todo else todo
@@ -1293,7 +1330,7 @@ class MainActivity : Activity() {
 
     private fun act(v: Live, target: Boolean, work: () -> String) {
         v.turn++
-        v.note = ""; v.goal = target; v.goalUntil = System.currentTimeMillis() + 90_000; v.offAt = 0; v.going = false; v.missed = 0; v.late = false
+        v.note = ""; v.goal = target; v.goalUntil = System.currentTimeMillis() + 90_000; v.offAt = 0; v.going = false; v.missed = 0; v.late = false; v.bad = false; v.stays = false
         paint(v)
         background(work, { failed(v, it); again(v) }, v) { message ->
             v.note = message
@@ -1350,12 +1387,12 @@ class MainActivity : Activity() {
 
     // ---- 그리기 ----
 
-    private fun confirm(question: String, yes: String, action: () -> Unit) {
+    internal fun confirm(question: String, yes: String, action: () -> Unit) {
         AlertDialog.Builder(this).setMessage(question).setPositiveButton(yes) { _, _ -> action() }.setNegativeButton(L("취소"), null).show()
     }
 
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-    private fun gap(top: Int) = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(top) }
+    internal fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+    internal fun gap(top: Int) = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(top) }
 
     /** 버튼보다 덜 중요한, 작고 연한 버튼 */
     private fun link(label: String, click: () -> Unit) = text(15f, R.color.sub).apply {
@@ -1363,24 +1400,30 @@ class MainActivity : Activity() {
         isClickable = true; isFocusable = true; setOnClickListener { click() }
     }
 
-    private fun card(click: (() -> Unit)?) = LinearLayout(this).apply {
+    /** 맨 아래에 두는 작은 버튼 */
+    internal fun small(label: String, color: Int = R.color.accent, click: () -> Unit) = text(16f, color, true).apply {
+        text = label; gravity = Gravity.CENTER; minHeight = dp(48); setPadding(dp(14), 0, dp(14), 0); background = RippleDrawable(ColorStateList.valueOf(0x33808080), null, GradientDrawable().apply { cornerRadius = dp(12).toFloat(); setColor(-1) })
+        isClickable = true; isFocusable = true; setOnClickListener { click() }
+    }
+
+    internal fun card(click: (() -> Unit)?) = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(20), dp(18), dp(20), dp(18))
         background = shape(false)
         if (click != null) { isClickable = true; isFocusable = true; setOnClickListener { click() } }
     }
 
-    private fun text(size: Float, color: Int, bold: Boolean = false) = TextView(this).apply {
+    internal fun text(size: Float, color: Int, bold: Boolean = false) = TextView(this).apply {
         textSize = size; setTextColor(skin.getColor(color)); if (bold) typeface = Typeface.create(resources.getFont(R.font.pretendard), Typeface.BOLD)
     }
 
-    private fun button(label: String, primary: Boolean = false, click: () -> Unit) = Button(this).apply {
+    internal fun button(label: String, primary: Boolean = false, click: () -> Unit) = Button(this).apply {
         text = label; isAllCaps = false; textSize = 16f; typeface = resources.getFont(R.font.pretendard); minHeight = dp(52); gravity = Gravity.CENTER; stateListAnimator = null
         style(this, primary)
         setOnClickListener { click() }
     }
 
-    private fun shape(primary: Boolean, chosen: Boolean = false) = RippleDrawable(ColorStateList.valueOf(0x33808080), GradientDrawable().apply {
+    internal fun shape(primary: Boolean, chosen: Boolean = false) = RippleDrawable(ColorStateList.valueOf(0x33808080), GradientDrawable().apply {
         // 밤하늘 위에서는 하늘이 비치는 칸과 밝고 둥근 버튼을 쓴다.
         val sky = skin !== this@MainActivity
         cornerRadius = dp(if (!sky) 12 else if (front != null || primary) 26 else 22).toFloat()

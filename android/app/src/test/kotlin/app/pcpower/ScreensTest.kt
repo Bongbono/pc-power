@@ -29,7 +29,7 @@ class ScreensTest {
     private val store by lazy { Store(RuntimeEnvironment.getApplication()) }
     private val link = Link("192.168.0.10", 47110, "d", "00".repeat(32), "pc", "거실 PC", listOf("02fc00000001"), "11".repeat(32), "서랍 폰", listOf("http://127.0.0.1:1"), relayId = "h")
 
-    @Before fun clean() { store.links.forEach { store.remove(it.id) }; store.role = null; store.relay = false; store.paused = false; store.language = "auto"; store.fresh = emptySet(); store.seen = "1.0.2"; store.agreed = true; store.last = null; store.theme = "auto"; store.ai = null; store.expiry = -1; store.expiryLater = false; store.loggedIn = false; Ais.forget(); relay(RelayService.State.STARTING) }
+    @Before fun clean() { store.links.forEach { store.remove(it.id) }; store.role = null; store.relay = false; store.paused = false; store.language = "auto"; store.fresh = emptySet(); store.seen = "1.1.0"; store.agreed = true; store.last = null; store.theme = "auto"; store.ai = null; store.expiry = -1; store.expiryLater = false; store.loggedIn = false; Ais.forget(); listOf("diary").forEach { RuntimeEnvironment.getApplication().getSharedPreferences(it, 0).edit().clear().commit() }; History.forget(); relay(RelayService.State.STARTING) }
 
     private fun relay(state: RelayService.State, detail: String = "", since: Long = 0) {
         RelayService::class.java.getDeclaredField("status").run { isAccessible = true; set(null, state to detail) }
@@ -63,7 +63,7 @@ class ScreensTest {
             .run { isAccessible = true; invoke(a, live, app.pcpower.core.Status(on, Mode.SLEEP, false), true) }
     }
 
-    private fun call(a: MainActivity, name: String, vararg args: Any?) { val m = MainActivity::class.java.declaredMethods.first { it.name == name && it.parameterCount == args.size }; m.isAccessible = true; m.invoke(a, *args) }
+    private fun call(a: MainActivity, name: String, vararg args: Any?) { val m = MainActivity::class.java.declaredMethods.first { it.name.substringBefore("$") == name && it.parameterCount == args.size && !it.isSynthetic }; m.isAccessible = true; m.invoke(a, *args) }
     private fun put(a: MainActivity, name: String, value: Any?) = MainActivity::class.java.getDeclaredField(name).run { isAccessible = true; set(a, value) }
     private fun pc(id: String, name: String, used: Boolean = false) = app.pcpower.core.Found("192.0.2.1", 1, id, name, used = used)
 
@@ -288,7 +288,7 @@ class ScreensTest {
         var t = shoot("30-unknown"); assertTrue(t, "확인하는 중" in t)
         t = shoot("31-turning-on") { apply(it, false); set(it, "goal" to true, "goalUntil" to Long.MAX_VALUE); assertFalse(orb(it).isEnabled) }; assertTrue(t, "켜는 중이에요" in t)
         t = shoot("32-turning-off") { apply(it, true); set(it, "goal" to false, "goalUntil" to Long.MAX_VALUE, "offAt" to System.currentTimeMillis() + 7900) }; assertTrue(t, "8초 뒤 꺼져요" in t && "PC에서 취소할 수 있어요" in t)
-        t = shoot("33-late") { apply(it, false); set(it, "goal" to true, "goalUntil" to 1L); apply(it, false); assertEquals("켜기", orb(it).contentDescription) }; assertTrue(t, "꺼져 있어요" in t && "아직 켜지지 않았어요" in t && "안 켜지면 AI에게 물어보기" in t)
+        t = shoot("33-late") { apply(it, false); set(it, "goal" to true, "goalUntil" to 1L); apply(it, false); assertEquals("켜기", orb(it).contentDescription) }; assertTrue(t, "꺼져 있어요" in t && "아직 켜지지 않았어요" in t && "왜 안 될까요?" in t && "AI에게 물어보기" !in t)
         t = shoot("34-silent") { set(it, "on" to null, "state" to "집에 두는 폰이 응답하지 않아요", "note" to "집에 두는 폰의 전원과 와이파이를 확인해 주세요."); assertEquals("다시 확인", orb(it).contentDescription) }; assertTrue(t, "응답하지 않아요" in t)
         t = shoot("35-broken") { set(it, "broken" to true, "state" to "PC와 다시 연결해야 해요", "note" to "집 와이파이에서 다시 연결하고 PC에서 허용을 눌러 주세요.") }; assertTrue(t, "다시 연결" in t.lines())
         store.edit("pc") { it.copy(relayProblem = "집에 두는 폰의 전원과 와이파이를 확인해 주세요.") }
@@ -319,7 +319,7 @@ class ScreensTest {
         shoot("x") { a ->
             press(a, "설정"); find(a, "문의하기").performClick(); press(a, "메일 보내기")
             val i = org.robolectric.Shadows.shadowOf(a).nextStartedActivity; assertEquals(Intent.ACTION_SENDTO, i.action)
-            assertEquals("mailto:bongbono.dev@gmail.com?subject=WakeRidge 문의&body=\n\n\nWakeRidge v1.0.2, Android 14", Uri.decode(i.dataString))
+            assertEquals("mailto:bongbono.dev@gmail.com?subject=WakeRidge 문의&body=\n\n\nWakeRidge v1.1.0, Android 14", Uri.decode(i.dataString))
             @Suppress("DEPRECATION") a.onBackPressed(); assertTrue("오픈소스 정보" in texts(a.window.decorView))
         }
     }
@@ -589,12 +589,12 @@ class ScreensTest {
         store.role = Role.CARRY; store.add(link); store.seen = "0.1.1"
         fun told(): String? { org.robolectric.shadows.ShadowAlertDialog.reset(); shoot("x"); return org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()?.let { texts(it.window!!.decorView).joinToString("\n") } }
         val t = told()!!
-        assertTrue(t, "v1.0.2" in t.lines() && "고쳤어요" in t.lines() && "확인" in t.lines() && "v1.0.1" !in t); assertNull(told())
+        assertTrue(t, "v1.1.0" in t.lines() && "고쳤어요" in t.lines() && "확인" in t.lines() && "v1.0.2" !in t); assertNull(told())
         picture("40-changes"); store.theme = "dark"; picture("41-changes-dark"); store.language = "en"; picture("42-changes-english")
     }
 
     @Test fun newerVersionIsFound() {
-        store.add(link.copy(version = "1.0.3")); assertEquals(1, Net.older(RuntimeEnvironment.getApplication(), store).size)
+        store.add(link.copy(version = "1.1.1")); assertEquals(1, Net.older(RuntimeEnvironment.getApplication(), store).size)
         store.edit("pc") { it.copy(version = "0.1.10") }; assertEquals(0, Net.older(RuntimeEnvironment.getApplication(), store).size)
         store.edit("pc") { it.copy(version = "0.1.1") }; assertEquals(0, Net.older(RuntimeEnvironment.getApplication(), store).size)
     }
@@ -628,5 +628,57 @@ class ScreensTest {
         p.edit().remove("links").putString("link", link.toJson()).putString("mode", "hibernate").commit()
         assertEquals(listOf(link.copy(mode = Mode.HIBERNATE)), store.links)
         store.edit("pc") { it.copy(name = "새 이름") }; assertEquals("새 이름", store.link("pc")!!.name); assertFalse(p.contains("link"))
+    }
+
+    // ---- 사용 이력 ----
+
+    private fun tap(a: MainActivity, label: String) { var v = find(a, label); while (!v.isClickable) v = v.parent as View; v.performClick(); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+
+    @Test fun usageHistory() {
+        store.role = Role.HOME; store.relay = true; store.add(link.copy(home = true, version = "1.1.0")); relay(RelayService.State.READY, "https://a.example")
+        val d = History.watch(RuntimeEnvironment.getApplication()).diary; val t = System.currentTimeMillis(); val by = app.pcpower.core.By("pc", "작업실 PC")
+        d.add("pc", app.pcpower.core.Event(t - 1000, "on", app.pcpower.core.By("phone", "내 폰"))); d.add("pc", app.pcpower.core.Event(t - 86_400_000, "on", by, "none")); d.add("pc", app.pcpower.core.Event(t - 86_500_000, "sleep", app.pcpower.core.By("ai", "Claude"))); d.add("pc", app.pcpower.core.Event(t - 3 * 86_400_000L, "shutdown", app.pcpower.core.By("self")))
+        val s = shoot("55-history") { pressRow(it, "거실 PC"); tap(it, "사용 이력"); until(it, "이력 지우기") }
+        assertTrue(s, listOf("사용 이력", "거실 PC, 최근 30일", "오늘", "켜짐", "내 폰", "켜기 실패", "PC에 랜선이 꽂혀 있지 않아요", "작업실 PC", "Claude", "PC에서 직접", "이력 지우기").all { it in s })
+    }
+
+    @Test @Config(qualifiers = "en-w393dp-h800dp-xhdpi") fun usageHistoryInEnglish() {
+        store.role = Role.HOME; store.relay = true; store.add(link.copy(home = true, version = "1.1.0")); relay(RelayService.State.READY, "https://a.example")
+        History.watch(RuntimeEnvironment.getApplication()).diary.add("pc", app.pcpower.core.Event(System.currentTimeMillis() - 1000, "on", app.pcpower.core.By("local")))
+        val s = shoot("56-history-english") { call(it, "go", "history", "pc"); until(it, "Delete history") }; assertFalse(s, Regex("[가-힣]").containsMatchIn(s.replace("거실 PC", "")))
+    }
+
+    /** 예약은 앱에 없다. */
+    @Test fun noSchedules() { withAi(); val t = shoot("40-home") + shoot("41-pc") { pressRow(it, "거실 PC") } + shoot("42-ai") { press(it, "설정"); until(it, "Claude"); tap(it, "Claude"); until(it, "할 수 있는 일") }; assertFalse(t, "예약" in t) }
+
+    /** 켜지지 않으면 그 자리에서 점검한다. */
+    @Test fun whyNot() {
+        store.role = Role.CARRY; store.add(far.copy(cable = "apart")); val s = desk(47941, link.room, { false })
+        try {
+            val t = shoot("57-why") { a ->
+                val live = MainActivity::class.java.getDeclaredMethod("live", String::class.java).run { isAccessible = true; invoke(a, "pc") }
+                live.javaClass.getDeclaredField("late").run { isAccessible = true; set(live, true) }
+                apply(a, false); press(a, "왜 안 될까요?"); until(a, "옮겨 꽂아")
+            }
+            assertTrue(t, "✓  이 폰의 인터넷" in t && "✓  집에 두는 폰" in t && "✕  PC의 랜선" in t && "방법 보기" in t && "192.168" !in t)
+        } finally { s.stop() }
+        store.edit("pc") { it.copy(relays = listOf("http://127.0.0.1:1"), battery = 4, charging = false) }
+        val u = shoot("58-why-silent") { a -> val live = MainActivity::class.java.getDeclaredMethod("live", String::class.java).run { isAccessible = true; invoke(a, "pc") }; live.javaClass.getDeclaredField("late").run { isAccessible = true; set(live, true) }; apply(a, false); press(a, "왜 안 될까요?"); until(a, "배터리") }
+        assertTrue(u, "✕  집에 두는 폰" in u && "충전기에 꽂아 주세요" in u)
+    }
+
+    /** v1.0.2가 잠그지 않고 저장한 연결은 그대로 이어지고, 잠근 것이 열리는 것을 본 뒤에만 옛것을 지운다. */
+    @Test fun linksAreSealed() {
+        val p = RuntimeEnvironment.getApplication().getSharedPreferences("store", android.content.Context.MODE_PRIVATE)
+        store.role = Role.CARRY; store.add(link); val was = Vault.key
+        assertNotNull("여기서는 잠글 수 없어 예전처럼 저장한다", p.getString("links", null))
+        try {
+            Vault.forget(); val k = javax.crypto.spec.SecretKeySpec(ByteArray(32) { 7 }, "AES"); Vault.key = { k }
+            assertEquals(link.key, Store(RuntimeEnvironment.getApplication()).links.single().key)
+            assertNull(p.getString("links", null)); assertFalse(p.all.toString(), link.key in p.all.toString() || link.room in p.all.toString())
+            Vault.forget(); assertEquals(link.key, Store(RuntimeEnvironment.getApplication()).links.single().key)
+            Vault.forget(); Vault.key = { throw java.security.KeyStoreException("바쁨") }; Store(RuntimeEnvironment.getApplication()).edit("pc") { it.copy(name = "x") }
+            Vault.forget(); Vault.key = { k }; assertEquals("잠깐 못 읽었다고 지우지 않는다", link.key, Store(RuntimeEnvironment.getApplication()).links.single().key)
+        } finally { store.remove("pc"); Vault.key = was; Vault.forget() }
     }
 }

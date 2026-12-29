@@ -79,6 +79,63 @@ if sys.argv[2:] == ["peers"]:  # 다른 장소의 PC를 이 PC의 창에서 켜�
     time.sleep(9); shot(3)
     check("내 폰이 목록에서 뺀 PC는 사라짐", (give([]), [p for p in json.load(open(os.path.join(folder, "config.json")))["Peers"]]), (200, []))
     sys.exit(0 if ok else 1)
+if sys.argv[2:] == ["guard"]:  # 같은 와이파이의 다른 기기가 연결을 방해하거나 깨진 글을 보낸다. 주소가 다른 기기는 127.0.0.x로 흉내 낸다.
+    import http.client, socket
+    def as_(who, m, p, body=b"", h=None):
+        c = http.client.HTTPConnection("127.0.0.1", 47110, timeout=5, source_address=("127.0.0." + str(who), 0)); c.request(m, p, body, h or {}); r = c.getresponse(); t = r.read()
+        try: return r.status, json.loads(t)
+        except ValueError: return r.status, {}
+    def knock(who, phone, role="carry", name="테스트폰"):
+        r = as_(who, "POST", "/pair", json.dumps({"phone": phone, "name": name, "commit": sha(LOCK + "|" + SALT), "role": role}).encode())
+        return (as_(who, "POST", "/pair/" + r[1]["request"], json.dumps({"lock": LOCK, "salt": SALT}).encode())[0], r[1]["request"]) if r[0] == 200 else r
+    def click(what): open(os.path.join(folder, "click"), "w").write(what); time.sleep(3)
+    def take(who, req):
+        r = as_(who, "GET", "/pair/" + req)[1]
+        return (r["device"], PRIV.decrypt(bytes.fromhex(r["secret"]), padding.OAEP(padding.MGF1(hashes.SHA1()), hashes.SHA1(), None))[:32].hex()) if "secret" in r else r
+    mine = knock(2, "내폰")[1]; click("allow")
+    bad = knock(9, "남의폰")  # 허용한 직후, 폰이 열쇠를 받아 가기 전
+    got = take(2, mine); check("허용 직후 다른 기기가 요청해도 연결됨", type(got), tuple)
+    check("다른 기기는 허용하기 전에 열쇠를 못 받음", take(9, bad[1]).get("waiting"), True)
+    check("내 요청 이름표를 안다고 해도 두 번은 못 받음", take(9, mine).get("error"), "expired")
+    click("deny"); check("거절한 기기는 바로 다시 묻지 못함", (take(9, bad[1]).get("error"), knock(9, "남의폰")[1].get("error")), ("denied", "busy"))
+    codes = [as_(10, "POST", "/pair", json.dumps({"phone": "z", "name": "z", "commit": "00" * 32}).encode())[0] for _ in range(40)]
+    check("쏟아지는 연결 요청은 1분에 여덟 번만 받음", (codes.count(200), codes.count(409)), (8, 32))
+    home = knock(3, "집폰", "home"); click("allow-home"); home = take(3, home[1]); check("그 사이에도 다른 폰은 연결됨", type(home), tuple)
+    for i in range(20, 90): as_(i, "POST", "/pair", json.dumps({"phone": "z", "name": "z", "commit": "00" * 32}).encode())
+    check("여러 주소에서 쏟아져도 연결됨", knock(4, "셋째폰")[0], 200); click("deny")
+    def send(who, path, body, m="POST"): return call(m, path, sign(*who, m, path, b=body.decode("latin-1")), body)
+    junk = [b"", b"{", b"[]", b"null", b"3", b'"x"', b'{"by":3}', b'{"by":{"kind":[],"name":{}}}', b'{"list":3}', b'{"list":[null]}', b'{"name":{"at":"x"}}', b'{"id":1e999}', b"[" * 5000, b'{"a":' * 3000, b"x" * 60000]
+    seen = set()
+    for w in (got, home):
+        for p in ("/names", "/ai", "/relay/on", "/peers", "/woke", "/diary", "/guest", "/mode/x", "/do/", "/sealed", "/gifts/got"):
+            for b in junk:
+                try: seen.add(send(w, p, b)[0])
+                except ValueError: seen.add(200)
+                except OSError: pass
+    for b in junk:
+        for p in ("/pair", "/pair/x", "/pair/" + "a" * 5000, "/sealed"):
+            try: as_(30, "POST", p, b)
+            except (OSError, http.client.HTTPException): pass
+    for b in (b"\0" * 5000, b"GET", b"POST /do/sleep HTTP/1.1\r\nContent-Length: -5\r\n\r\n", b"POST / HTTP/1.1\r\nContent-Length: 99999999999\r\n\r\nx", b"A: b\r\n" * 3000):
+        with socket.create_connection(("127.0.0.1", 47110), 5) as c:
+            try: c.sendall(b); c.shutdown(1); c.settimeout(5); c.recv(100)
+            except OSError: pass
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as u: [u.sendto(b, ("127.0.0.1", 47110)) for b in (b"", b"PCPOWER?" * 100, os.urandom(1400))]
+    check("깨진 글을 보내도 오류를 내지 않음", {x for x in seen if x >= 500}, set())
+    st = call("GET", "/status", sign(*got, "GET", "/status")); check("깨진 글을 받은 뒤에도 그대로 쓸 수 있음", (st[0], st[1]["mode"]), (200, "sleep"))
+    check("집에 두는 폰의 http 주소는 쓰지 않음", (send(home, "/relay/on", b'["http://192.168.0.9:1","https://a.example"]')[0], json.load(open(os.path.join(folder, "config.json")))["RelayAddresses"]), (200, ["https://a.example"]))
+    # 사용 이력
+    check("연결하지 않은 기기는 이력을 못 봄", (call("POST", "/diary", body=b"")[0], call("POST", "/diary/clear", body=b"")[0], call("POST", "/woke", body=b"")[0]), (401, 401, 401))
+    def diary(): return [(e["what"], e["kind"], e["name"], e["why"]) for e in send(got, "/diary", b"")[1]["list"]]
+    send(got, "/diary/clear", b""); check("이력 지우기", diary(), [])
+    lie = lambda kind, name: json.dumps({"by": {"kind": kind, "name": name}}).encode()
+    send(got, "/woke", lie("ai", "Claude")); check("들고 다니는 폰은 자기 이름으로만 적힘", diary(), [("on", "phone", "테스트폰", "")])
+    send(home, "/do/sleep", lie("ai", "Claude")); time.sleep(13); check("집에 두는 폰이 전한 AI의 일", diary()[-2:], [("sleep", "ai", "Claude", ""), ("on", "local", "", "")])  # 시험에서는 잠들지 않고 바로 깬 것으로 본다.
+    send(home, "/woke", lie("phone", "엄마 폰")); check("집에 두는 폰을 거쳐 켬", diary()[-1], ("on", "phone", "엄마 폰", ""))
+    send(got, "/do/shutdown", b""); click("cancel"); check("PC에서 취소", diary()[-1], ("shutdown", "phone", "테스트폰", "canceled"))
+    log = open(os.path.join(folder, "log.txt"), encoding="utf-8").read()
+    check("전원 명령은 한 번만", [l.split("실행: ")[1] for l in log.splitlines() if "실행: " in l], ["sleep"]); check("프로그램 오류 없음", "Exception" in log or "예상하지 못한" in log, False)
+    sys.exit(0 if ok else 1)
 raw = lambda p: urllib.request.urlopen(B + p, timeout=20).read()
 check("안내 화면이 열려 있으면 앱을 받을 수 있음", raw("/app.apk")[:2], b"PK")
 check("QR 페이지에 역할이 담김", b"role=home" in raw("/app?home") and b"role=carry" in raw("/app?carry"), True)

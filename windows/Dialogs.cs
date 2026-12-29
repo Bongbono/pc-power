@@ -445,12 +445,12 @@ namespace PcPower
         /// 참이면 취소, 거짓이면 실행
         public event Action<bool> Done;
 
-        public Countdown(Font font, Icon icon, string action, string who) : base(font, icon, 400, 178)
+        public Countdown(Font font, Icon icon, string action, By who) : base(font, icon, 400, 178)
         {
             TopMost = true;
             string Title() => action == "shutdown" ? L("{0}초 뒤 PC를 꺼요", left) : action == "restart" ? L("{0}초 뒤 다시 시작해요", left) : L("{0}초 뒤 {1}에 들어가요", left, Power.Label(action));
             var title = Head(Title(), 24, 22, 352, 34);
-            Say(L("{0}에서 요청했어요.", who), 24, 62, 352, 24);
+            Say(L("{0}에서 요청했어요.", who.Name), 24, 62, 352, 24);
             // 작업 중에 엔터나 스페이스를 눌러도 꺼지지 않게 취소에 맞춰 둔다.
             ActiveControl = Button(L("취소"), true, () => { cancel = true; Close(); }, 24, 110, 170, 44);
             var t = new Timer { Interval = 1000 };

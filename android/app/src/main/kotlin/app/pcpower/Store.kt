@@ -14,17 +14,19 @@ import org.json.JSONObject
 /** 휴대폰에 저장하는 값들. 백업에는 포함되지 않는다. */
 class Store(context: Context) {
     private val p = context.applicationContext.getSharedPreferences("store", Context.MODE_PRIVATE)
+    /** 연결 열쇠가 든 값들. 폰의 열쇠 보관소로 잠가 둔다. */
+    private val vault = Vault(p)
     private val resolver = context.applicationContext.contentResolver
     private fun put(key: String, value: String?) = p.edit().putString(key, value).apply()
 
     /** 연결된 PC들. 화면과 중계 서비스가 함께 고치므로 [edit], [add], [remove]로만 바꾼다. */
     val links: List<Link>
-        get() = p.getString("links", null)?.let { t -> JSONArray(t).strings().mapNotNull(Link::fromJson) }
+        get() = vault.get("links")?.let { t -> JSONArray(t).strings().mapNotNull(Link::fromJson) }
             // 첫 시험판은 PC 한 대만 저장했다.
-            ?: listOfNotNull(Link.fromJson(p.getString("link", null))?.copy(mode = Mode.of(p.getString("mode", null)) ?: Mode.SLEEP))
+            ?: listOfNotNull(Link.fromJson(vault.get("link"))?.copy(mode = Mode.of(p.getString("mode", null)) ?: Mode.SLEEP))
 
     fun link(id: String): Link? = links.find { it.id == id }
-    private fun save(all: List<Link>) = p.edit().putString("links", JSONArray(all.map { it.toJson() }).toString()).remove("link").apply()
+    private fun save(all: List<Link>) { vault.put("links", JSONArray(all.map { it.toJson() }).toString()); if (p.contains("link") || p.contains("link#")) vault.put("link", null) }
     fun add(link: Link) = synchronized(LOCK) { save(links.filter { it.id != link.id } + link) }
     fun remove(id: String) = synchronized(LOCK) { save(links.filter { it.id != id }) }
     fun edit(id: String, change: (Link) -> Link) = synchronized(LOCK) {
@@ -98,8 +100,8 @@ class Store(context: Context) {
         set(v) = p.edit().putLong("checkedAt", v).apply()
     /** 연결된 AI 목록([app.pcpower.core.AiBook]) */
     var ai: String?
-        get() = p.getString("ai", null)
-        set(v) = put("ai", v)
+        get() = vault.get("ai")
+        set(v) { vault.put("ai", v) }
     /** 이 폰에서 허용한 AI들. 나중에 연결한 PC도 그 AI가 다룰 수 있게 더할 때 쓴다. */
     var myAis: Set<String>
         get() = p.getStringSet("myAis", null)?.toSet().orEmpty()
@@ -124,15 +126,15 @@ class Store(context: Context) {
     fun widgetSeen(pc: String, seen: Widgets.Seen) = put("widgetSeen$pc", seen.toJson())
     /** 연결된 PC들이 서로를 다룰 때 쓰는 비밀을 만드는 씨앗 */
     val peerSecret: String
-        get() = synchronized(LOCK) { p.getString("peerSecret", null) ?: Crypto.randomHex(32).also { put("peerSecret", it) } }
+        get() = synchronized(LOCK) { vault.get("peerSecret") ?: Crypto.randomHex(32).also { vault.put("peerSecret", it) } }
     /** PC와 집에 두는 폰마다 마지막으로 알려 준 내용의 지문([app.pcpower.core.Circle]) */
     var sent: Map<String, String>
         get() = p.getString("sent", null)?.let { t -> JSONObject(t).let { o -> o.keys().asSequence().associateWith(o::getString) } }.orEmpty()
         set(v) = put("sent", JSONObject(v).toString())
     /** 다른 장소의 PC들([app.pcpower.core.Others]). 집에 두는 폰만 쓴다. */
     var others: String?
-        get() = p.getString("others", null)
-        set(v) = put("others", v)
+        get() = vault.get("others")
+        set(v) { vault.put("others", v) }
     /** 새로 연결해서, 집에 두는 폰과 이어 주고 예전 폰의 PC들을 이어받는 일이 남은 PC */
     var fresh: Set<String>
         get() = p.getStringSet("fresh", null)?.toSet().orEmpty()

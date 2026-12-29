@@ -6,7 +6,7 @@
     <Nullable>disable</Nullable>
     <AssemblyName>PcPower</AssemblyName>
     <RootNamespace>PcPower</RootNamespace>
-    <Version Condition="'$(Version)' == ''">1.0.2</Version>
+    <Version Condition="'$(Version)' == ''">1.1.0</Version>
     <Product>WakeRidge</Product>
     <AssemblyTitle>WakeRidge</AssemblyTitle>
     <ApplicationIcon>app.ico</ApplicationIcon>
