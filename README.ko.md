@@ -69,9 +69,9 @@ PC 하나만 놓는 위젯과, 모든 PC를 한 줄씩 보여 주는 큰 위젯�
 
 ## 내려받기
 
-- **[윈도우 설치 버전 받기](https://github.com/Bongbono/wakeridge/releases/download/v1.1.0/WakeRidge-Setup-v1.1.0.exe)** (추천)<br>시작 메뉴에 추가돼요. 관리자 계정이 없어도 설치할 수 있어요.
-- [포터블 버전 받기](https://github.com/Bongbono/wakeridge/releases/download/v1.1.0/WakeRidge-Portable-v1.1.0.zip)<br>압축을 풀고 `WakeRidge.exe`를 여세요. `portable.txt`는 같은 폴더에 그대로 두세요.
-- [안드로이드 앱 받기](https://github.com/Bongbono/wakeridge/releases/download/v1.1.0/WakeRidge-v1.1.0.apk)<br>앱부터 설치해도 돼요. PC에 설치하고 연결하는 방법을 앱이 차례로 알려 줘요.
+- **[윈도우 설치 버전 받기](https://github.com/Bongbono/wakeridge/releases/download/v1.1.1/WakeRidge-Setup-v1.1.1.exe)** (추천)<br>시작 메뉴에 추가돼요. 관리자 계정이 없어도 설치할 수 있어요.
+- [포터블 버전 받기](https://github.com/Bongbono/wakeridge/releases/download/v1.1.1/WakeRidge-Portable-v1.1.1.zip)<br>압축을 풀고 `WakeRidge.exe`를 여세요. `portable.txt`는 같은 폴더에 그대로 두세요.
+- [안드로이드 앱 받기](https://github.com/Bongbono/wakeridge/releases/download/v1.1.1/WakeRidge-v1.1.1.apk)<br>앱부터 설치해도 돼요. PC에 설치하고 연결하는 방법을 앱이 차례로 알려 줘요.
 
 PC 프로그램과 앱은 알아서 업데이트돼요.
 

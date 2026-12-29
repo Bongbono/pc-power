@@ -69,9 +69,9 @@ Choose a widget for one PC, or the large widget that shows every PC, one per row
 
 ## Download
 
-- **[Download Setup for Windows](https://github.com/Bongbono/wakeridge/releases/download/v1.1.0/WakeRidge-Setup-v1.1.0.exe)** (recommended)<br>Adds WakeRidge to the Start menu. No administrator account needed to install.
-- [Download Portable](https://github.com/Bongbono/wakeridge/releases/download/v1.1.0/WakeRidge-Portable-v1.1.0.zip)<br>Unzip it and open `WakeRidge.exe`. Keep `portable.txt` next to it.
-- [Download the Android app](https://github.com/Bongbono/wakeridge/releases/download/v1.1.0/WakeRidge-v1.1.0.apk)<br>You can start with the app. It shows you how to install WakeRidge on your PC and connect to it.
+- **[Download Setup for Windows](https://github.com/Bongbono/wakeridge/releases/download/v1.1.1/WakeRidge-Setup-v1.1.1.exe)** (recommended)<br>Adds WakeRidge to the Start menu. No administrator account needed to install.
+- [Download Portable](https://github.com/Bongbono/wakeridge/releases/download/v1.1.1/WakeRidge-Portable-v1.1.1.zip)<br>Unzip it and open `WakeRidge.exe`. Keep `portable.txt` next to it.
+- [Download the Android app](https://github.com/Bongbono/wakeridge/releases/download/v1.1.1/WakeRidge-v1.1.1.apk)<br>You can start with the app. It shows you how to install WakeRidge on your PC and connect to it.
 
 Both the PC program and the app update themselves.
 
